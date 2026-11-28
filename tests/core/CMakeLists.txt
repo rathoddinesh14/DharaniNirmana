@@ -6,6 +6,5 @@ target_link_libraries(dharaninirmana_core_tests
     PRIVATE DharaniNirmana::Core
 )
 
-target_compile_features(dharaninirmana_core_tests PRIVATE cxx_std_20)
-
-add_test(NAME DharaniNirmana.Core COMMAND dharaninirmana_core_tests)
+dharaninirmana_configure_compiled_target(dharaninirmana_core_tests)
+add_test(NAME Dharaninirmana.Core COMMAND dharaninirmana_core_tests)

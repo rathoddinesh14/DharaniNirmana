@@ -1,0 +1,66 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Debug (GCC/Clang/MSVC default compiler)",
+      "description": "Debug build with tests and recommended warnings enabled.",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DHARANINIRMANA_BUILD_TESTS": "ON",
+        "DHARANINIRMANA_BUILD_RENDERING": "OFF",
+        "DHARANINIRMANA_FETCH_ARYABHATTA": "ON",
+        "DHARANINIRMANA_ENABLE_WARNINGS": "ON",
+        "DHARANINIRMANA_WARNINGS_AS_ERRORS": "OFF"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "description": "Optimized Release build with tests enabled.",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "DHARANINIRMANA_BUILD_TESTS": "ON",
+        "DHARANINIRMANA_BUILD_RENDERING": "OFF",
+        "DHARANINIRMANA_FETCH_ARYABHATTA": "ON",
+        "DHARANINIRMANA_ENABLE_WARNINGS": "ON",
+        "DHARANINIRMANA_WARNINGS_AS_ERRORS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
