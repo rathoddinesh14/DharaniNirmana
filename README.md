@@ -153,51 +153,49 @@ sampleIndex = z * width + x;
 - Exposes read-only elevation access through `std::span<const double>`.
 - Supports independent copy and move semantics.
 
+
 ## Build Instructions
 
 ### Requirements
 
 - CMake 3.25 or later.
-- GCC 10 and G++ 10.
+- GCC 10+ or a compatible C++20 compiler.
 - Git.
-- Aryabhatta, either installed or fetched through CMake.
-- GLM, required by Aryabhatta.
+- GLM (required by Aryabhatta).
 
-### Configure
+### Debug Build
 
-Use GCC 10 explicitly:
+```bash
+cmake --preset debug
+cmake --build --preset debug --parallel
+ctest --preset debug
+```
+
+### Release Build
+
+```bash
+cmake --preset release
+cmake --build --preset release --parallel
+ctest --preset release
+```
+
+### Manual Configuration
 
 ```bash
 cmake -S . -B build \
   -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_C_COMPILER=gcc-10 \
   -DCMAKE_CXX_COMPILER=g++-10 \
   -DDHARANINIRMANA_BUILD_TESTS=ON \
-  -DDHARANINIRMANA_BUILD_RENDERING=OFF \
-  -DDHARANINIRMANA_FETCH_ARYABHATTA=ON
+  -DDHARANINIRMANA_BUILD_RENDERING=OFF
 ```
-
-### Build
 
 ```bash
 cmake --build build --parallel
-```
-
-### Run Tests
-
-```bash
 ctest --test-dir build --output-on-failure
 ```
 
-### Clean Build
+For build options, dependency management, compiler warnings, and troubleshooting, see [Build System Documentation](docs/build/BUILD_SYSTEM.md).
 
-If changing compilers or resetting the build configuration:
-
-```bash
-rm -rf build
-```
-
-Then configure and build again.
 
 ## Testing
 
