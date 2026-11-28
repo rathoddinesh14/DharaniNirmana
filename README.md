@@ -194,7 +194,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-For build options, dependency management, compiler warnings, and troubleshooting, see [Build System Documentation](docs/build/BUILD_SYSTEM.md).
+For build options, dependency management, compiler warnings, and troubleshooting, see [Build System Documentation](docs/build-system/BUILD_SYSTEM.md).
 
 
 ## Testing
