@@ -1,0 +1,14 @@
+add_executable(dharaninirmana_mesh_conversion_tests
+    mesh_conversion_tests.cpp
+    ${PROJECT_SOURCE_DIR}/src/rendering/mesh_conversion.cpp)
+target_include_directories(dharaninirmana_mesh_conversion_tests PRIVATE
+    ${PROJECT_SOURCE_DIR}/src/rendering)
+target_link_libraries(dharaninirmana_mesh_conversion_tests PRIVATE DharaniNirmana::Geometry)
+dharaninirmana_configure_compiled_target(dharaninirmana_mesh_conversion_tests)
+add_test(NAME DharaniNirmana.Rendering.MeshConversion COMMAND dharaninirmana_mesh_conversion_tests)
+
+add_executable(dharaninirmana_mesh_renderer_tests mesh_renderer_tests.cpp)
+target_link_libraries(dharaninirmana_mesh_renderer_tests PRIVATE
+    DharaniNirmana::Rendering)
+dharaninirmana_configure_compiled_target(dharaninirmana_mesh_renderer_tests)
+add_test(NAME DharaniNirmana.Rendering.MeshRenderer COMMAND dharaninirmana_mesh_renderer_tests)

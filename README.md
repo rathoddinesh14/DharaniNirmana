@@ -13,7 +13,7 @@ DharaniNirmana provides validated terrain data, deterministic procedural generat
 | Generation | Seeded deterministic 2D value-noise generation |
 | Processing | Iterative box smoothing and elevation normalization |
 | Geometry | Indexed triangle mesh construction, validation, area-weighted vertex normals |
-| Rendering | Optional Vishwakarma adapter boundary; not part of this CPU-only increment |
+| Rendering | Optional Vishwakarma mesh-submission adapter and seven-float vertex conversion |
 
 ## Architecture and Dependency Rules
 
@@ -26,10 +26,11 @@ Aryabhatta::Math
     /   |    \
    v    v     v
 Generation Processing Geometry
-
-Rendering adapter (optional follow-up)
-       |
-  Geometry + Vishwakarma
+                         |
+                         v
+              Rendering (optional)
+                         |
+                    Vishwakarma
 ```
 
 - **Core** uses Aryabhatta as its approved mathematical dependency.
@@ -37,7 +38,8 @@ Rendering adapter (optional follow-up)
 - **Generation** produces `HeightField`; it does not depend on Processing or Geometry.
 - **Processing** transforms `HeightField`; it does not depend on Generation or Geometry.
 - **Geometry** converts `HeightField` to an indexed CPU mesh.
-- **Vishwakarma** must only be consumed by a future Rendering adapter. No core header or target depends on it.
+- **Rendering** is the only target that links Vishwakarma; it consumes indexed CPU meshes and expands them for triangle submission.
+- **Vishwakarma** is not included by any Core, Terrain, Generation, Processing, or Geometry header or target.
 - **No graphics context** is required for the core engine or its tests.
 
 ## Quick Start
@@ -129,7 +131,18 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-Aryabhatta is pinned to a reviewed commit. Rendering is disabled by default and is not required for the core engine.
+Aryabhatta is pinned to `04408d3f001c037364f98807a2dca097b693c012`; Vishwakarma is pinned to `138ead3f01ad3c8da95a3d02fe380357440e4606`. Rendering is disabled by default and is not required for the core engine.
+
+To build the optional adapter (requires OpenGL development files and GLFW/X11 dependencies):
+
+```bash
+cmake --preset rendering-debug
+cmake --build --preset rendering-debug --parallel
+ctest --preset rendering-debug
+./build/rendering/dharaninirmana_terrain_viewer
+```
+
+For an existing local Vishwakarma checkout, set `DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to avoid fetching it.
 
 ## Public Targets
 
@@ -140,6 +153,7 @@ Aryabhatta is pinned to a reviewed commit. Rendering is disabled by default and 
 | `DharaniNirmana::Generation` | Procedural generation |
 | `DharaniNirmana::Processing` | Terrain transformations |
 | `DharaniNirmana::Geometry` | Indexed CPU mesh construction |
+| `DharaniNirmana::Rendering` | Optional Vishwakarma mesh submission adapter (requires rendering option) |
 
 ## API Overview
 
@@ -163,9 +177,18 @@ Aryabhatta is pinned to a reviewed commit. Rendering is disabled by default and 
 - Vertex normals are area-weighted; degenerate triangles and invalid mesh data are rejected.
 - `Mesh` owns its vertex and index storage and exposes read-only spans.
 
+### Rendering
+
+- `RenderColor` and `RenderParameters` are owned by DharaniNirmana and do not expose Vishwakarma types.
+- `MeshRenderer::render()` validates and converts a canonical indexed `Mesh`, then calls `IDevice::drawTriangles()`.
+- Each submitted vertex is `x, y, z, r, g, b, a`; source indices determine triangle order.
+- The caller owns `Window`, `IDevice`, frame begin/end, event polling, and buffer swapping. The renderer owns neither device nor mesh.
+- The adapter translates allocation, size-limit, invalid-state, and device exceptions into `Result<void>` errors.
+- Current Vishwakarma draws clip-space positions directly; camera transforms, normals, shaders, indexed drawing, and GPU caching are outside this integration.
+
 ## Tests
 
-CTest contains five headless suites:
+CTest contains five headless core suites, plus two adapter suites when rendering is enabled:
 
 | Suite | Coverage |
 |---|---|
@@ -174,6 +197,8 @@ CTest contains five headless suites:
 | `DharaniNirmana.Generation` | Configuration, request validation, determinism, numeric limits |
 | `DharaniNirmana.Processing` | Smoothing, normalization, metadata, immutability, extreme values |
 | `DharaniNirmana.Geometry` | Topology, winding, normals, validation, degeneracy |
+| `DharaniNirmana.Rendering.MeshConversion` | Indexed expansion, ordering, color, float range, source immutability |
+| `DharaniNirmana.Rendering.MeshRenderer` | Device submission, validation before submission, exception translation |
 
 ## Design Documentation
 
@@ -185,12 +210,13 @@ CTest contains five headless suites:
 - [Generation API](docs/design/GENERATION_API.md)
 - [Processing API](docs/design/PROCESSING_API.md)
 - [Geometry API](docs/design/GEOMETRY_API.md)
-- [Rendering API and deferred adapter contract](docs/design/RENDERING_API.md)
+- [Rendering API and Vishwakarma adapter contract](docs/design/RENDERING_API.md)
+- [Vishwakarma integration implementation report](docs/RENDERING_INTEGRATION_REPORT.md)
 
 ## Related Projects
 
 - [Aryabhatta](https://github.com/rathoddinesh14/Aryabhatta) — mathematical foundation.
-- [Vishwakarma](https://github.com/rathoddinesh14/vishwakarma) — graphics library for a future optional rendering adapter.
+- [Vishwakarma](https://github.com/rathoddinesh14/vishwakarma) — optional graphics foundation used only by the Rendering adapter.
 
 ## License
 

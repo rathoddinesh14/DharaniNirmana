@@ -13,6 +13,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(DHARANINIRMANA_BUILD_TESTS "Build DharaniNirmana unit tests" ON)
 option(DHARANINIRMANA_BUILD_RENDERING "Build optional Vishwakarma rendering integration" OFF)
+option(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE "Build the optional terrain viewer example" OFF)
+set(DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR "" CACHE PATH
+    "Existing Vishwakarma source tree (empty means fetch the pinned revision)")
 option(DHARANINIRMANA_FETCH_ARYABHATTA
     "Fetch the pinned Aryabhatta revision when no installed package is available" ON)
 option(DHARANINIRMANA_ENABLE_WARNINGS "Enable the project's recommended compiler warnings" ON)
@@ -41,12 +44,31 @@ if(NOT TARGET Aryabhatta::Math)
     message(FATAL_ERROR "Aryabhatta must provide the Aryabhatta::Math target.")
 endif()
 
-# The rendering adapter is intentionally not part of this CPU-only milestone.
-# Do not pull Vishwakarma into the core dependency graph.
+# Vishwakarma is an optional leaf dependency. No terrain-domain target links it.
 if(DHARANINIRMANA_BUILD_RENDERING)
-    message(FATAL_ERROR
-        "The Vishwakarma adapter is an optional follow-up integration and is not included in this CPU-only milestone. "
-        "Configure with DHARANINIRMANA_BUILD_RENDERING=OFF.")
+    # Vishwakarma's GLFW dependency may compile C sources.
+    enable_language(C)
+    include(FetchContent)
+    set(VISHWAKARMA_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
+    set(VISHWAKARMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+    if(DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR)
+        if(NOT EXISTS "${DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR}/CMakeLists.txt")
+            message(FATAL_ERROR "DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR must contain Vishwakarma's CMakeLists.txt")
+        endif()
+        add_subdirectory("${DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR}"
+                         "${CMAKE_BINARY_DIR}/_deps/vishwakarma-build" EXCLUDE_FROM_ALL)
+    else()
+        FetchContent_Declare(vishwakarma
+            GIT_REPOSITORY https://github.com/rathoddinesh14/vishwakarma.git
+            GIT_TAG 138ead3f01ad3c8da95a3d02fe380357440e4606
+            GIT_SHALLOW FALSE)
+        FetchContent_MakeAvailable(vishwakarma)
+    endif()
+
+    if(NOT TARGET Vishwakarma::Graphics)
+        message(FATAL_ERROR "Vishwakarma source must provide the Vishwakarma::Graphics target")
+    endif()
 endif()
 
 function(dharaninirmana_add_compiled_module module_name)
@@ -88,6 +110,21 @@ dharaninirmana_add_compiled_module(Geometry
     SOURCES src/geometry/mesh.cpp src/geometry/mesh_builder.cpp
     PUBLIC_DEPENDENCIES DharaniNirmana::Core DharaniNirmana::Terrain)
 
+if(DHARANINIRMANA_BUILD_RENDERING)
+    dharaninirmana_add_compiled_module(Rendering
+        SOURCES src/rendering/mesh_renderer.cpp src/rendering/mesh_conversion.cpp
+        PUBLIC_DEPENDENCIES DharaniNirmana::Geometry Vishwakarma::Graphics)
+
+    if(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE)
+        add_executable(dharaninirmana_terrain_viewer examples/rendering/terrain_viewer.cpp)
+        target_link_libraries(dharaninirmana_terrain_viewer PRIVATE
+            DharaniNirmana::Rendering)
+        dharaninirmana_configure_compiled_target(dharaninirmana_terrain_viewer)
+    endif()
+elseif(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE)
+    message(FATAL_ERROR "DHARANINIRMANA_BUILD_RENDERING_EXAMPLE requires DHARANINIRMANA_BUILD_RENDERING=ON")
+endif()
+
 if(DHARANINIRMANA_BUILD_TESTS)
     include(CTest)
     if(BUILD_TESTING)
@@ -96,5 +133,8 @@ if(DHARANINIRMANA_BUILD_TESTS)
         add_subdirectory(tests/generation)
         add_subdirectory(tests/processing)
         add_subdirectory(tests/geometry)
+        if(DHARANINIRMANA_BUILD_RENDERING)
+            add_subdirectory(tests/rendering)
+        endif()
     endif()
 endif()
