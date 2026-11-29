@@ -1,169 +1,116 @@
 # DharaniNirmana
 
-**A modular C++20 terrain generation engine.**
+**A modular, graphics-independent C++20 terrain generation engine.**
 
-DharaniNirmana is a graphics-independent terrain engine designed around modular architecture, reusable mathematical foundations, validated terrain data structures, and extensible terrain-generation capabilities.
+DharaniNirmana provides validated terrain data, deterministic procedural generation, non-mutating terrain processing, and CPU-side indexed mesh construction. The core engine is designed for headless use. Rendering is a separate optional integration boundary.
 
-The project separates terrain data, generation algorithms, processing, geometry, and rendering integration into independent modules.
+## Implemented Modules
 
-## Project Goals
-
-- **Modularity:** Keep engine responsibilities separated into well-defined modules.
-- **Graphics Independence:** Terrain data and algorithms must not depend on graphics APIs.
-- **Mathematical Foundation:** Use [Aryabhatta](https://github.com/rathoddinesh14/Aryabhatta) for mathematical types and operations.
-- **Rendering Integration:** Keep rendering optional through [Vishwakarma](https://github.com/rathoddinesh14/vishwakarma).
-- **Correctness:** Validate inputs and expose predictable error-handling interfaces.
-- **Extensibility:** Support future terrain-generation algorithms and geometry-processing capabilities.
-
-## Technology Stack
-
-| Component | Technology |
+| Module | Current capability |
 |---|---|
-| Language | C++20 |
-| Build system | CMake 3.25+ |
-| Compiler | GCC 10+ recommended |
-| Mathematics | Aryabhatta |
-| Testing | CTest |
-| Rendering integration | Vishwakarma (planned) |
+| Core | `Error`, `ErrorCode`, `Result<T>`, `Result<void>` |
+| Terrain | `TerrainOrigin`, validated row-major `HeightField` |
+| Generation | Seeded deterministic 2D value-noise generation |
+| Processing | Iterative box smoothing and elevation normalization |
+| Geometry | Indexed triangle mesh construction, validation, area-weighted vertex normals |
+| Rendering | Optional Vishwakarma adapter boundary; not part of this CPU-only increment |
 
-## Architecture
-
-The engine is organized into the following modules:
+## Architecture and Dependency Rules
 
 ```text
-DharaniNirmana
-│
-├── Core
-│   ├── Error handling
-│   ├── Result<T>
-│   └── Common engine utilities
-│
-├── Terrain
-│   ├── TerrainOrigin
-│   └── HeightField
-│
-├── Generation
-│   └── Terrain generation algorithms
-│
-├── Processing
-│   └── Terrain processing operations
-│
-├── Geometry
-│   └── Terrain geometry and mesh representation
-│
-└── Rendering (Optional)
-    └── Vishwakarma integration
+Aryabhatta::Math
+       |
+      Core
+       |
+     Terrain
+    /   |    \
+   v    v     v
+Generation Processing Geometry
+
+Rendering adapter (optional follow-up)
+       |
+  Geometry + Vishwakarma
 ```
 
-### Module Dependencies
+- **Core** uses Aryabhatta as its approved mathematical dependency.
+- **Terrain, Generation, Processing, and Geometry** are graphics-independent.
+- **Generation** produces `HeightField`; it does not depend on Processing or Geometry.
+- **Processing** transforms `HeightField`; it does not depend on Generation or Geometry.
+- **Geometry** converts `HeightField` to an indexed CPU mesh.
+- **Vishwakarma** must only be consumed by a future Rendering adapter. No core header or target depends on it.
+- **No graphics context** is required for the core engine or its tests.
 
-```text
-             Core
-               │
-             Terrain
-          ┌────┼────┐
-          │    │    │
-     Generation │  Geometry
-               │
-           Processing
+## Quick Start
 
-Rendering (Optional)
-    └── Core + Geometry + Vishwakarma
-```
-
-Rendering is optional and disabled by default.
-
-### CMake Targets
-
-| Module | CMake target |
-|---|---|
-| Core | `DharaniNirmana::Core` |
-| Terrain | `DharaniNirmana::Terrain` |
-| Generation | `DharaniNirmana::Generation` |
-| Processing | `DharaniNirmana::Processing` |
-| Geometry | `DharaniNirmana::Geometry` |
-| Rendering | `DharaniNirmana::Rendering` (planned) |
-
-## Mathematical Foundation
-
-DharaniNirmana uses Aryabhatta for mathematical types.
-
-Public APIs use the mathematical types directly:
+The following example creates a deterministic heightfield, smooths it, normalizes its elevation range, and builds an indexed mesh.
 
 ```cpp
-aryabhatta::math::DVec2
-aryabhatta::math::DVec3
+#include <iostream>
+
+#include "dharaninirmana/generation/value_noise_generator.hpp"
+#include "dharaninirmana/processing/smoothing.hpp"
+#include "dharaninirmana/processing/normalize.hpp"
+#include "dharaninirmana/geometry/mesh_builder.hpp"
+
+int main() {
+    using namespace dharaninirmana;
+
+    auto generator = generation::ValueNoiseGenerator::create(
+        generation::ValueNoiseParameters{
+            .frequency = 0.015,
+            .amplitude = 120.0
+        });
+    if (!generator) {
+        std::cerr << generator.error().message() << '\n';
+        return 1;
+    }
+
+    const generation::GenerationParameters request{
+        .width = 256,
+        .depth = 256,
+        .spacingX = 2.0,
+        .spacingZ = 2.0,
+        .origin = terrain::TerrainOrigin{100.0, -50.0},
+        .seed = 20261129
+    };
+
+    auto generated = generator.value().generate(request);
+    if (!generated) {
+        std::cerr << generated.error().message() << '\n';
+        return 1;
+    }
+
+    auto smoothed = processing::smooth(generated.value(),
+        processing::SmoothingParameters{.radius = 1, .iterations = 2});
+    if (!smoothed) {
+        std::cerr << smoothed.error().message() << '\n';
+        return 1;
+    }
+
+    auto normalized = processing::normalize(smoothed.value(),
+        processing::NormalizationParameters{.targetMinimum = 0.0,
+                                             .targetMaximum = 1.0});
+    if (!normalized) {
+        std::cerr << normalized.error().message() << '\n';
+        return 1;
+    }
+
+    auto mesh = geometry::MeshBuilder::build(normalized.value());
+    if (!mesh) {
+        std::cerr << mesh.error().message() << '\n';
+        return 1;
+    }
+
+    std::cout << "Samples: " << normalized.value().sampleCount() << '\n'
+              << "Vertices: " << mesh.value().vertexCount() << '\n'
+              << "Triangles: " << mesh.value().triangleCount() << '\n';
+    return 0;
+}
 ```
 
-The engine does not introduce duplicate vector abstractions.
+## Build
 
-Terrain-specific coordinate semantics are represented by `TerrainOrigin`, which explicitly stores horizontal X and Z coordinates. Y represents elevation.
-
-Repository: https://github.com/rathoddinesh14/Aryabhatta
-
-## Coordinate Convention
-
-The engine follows a right-handed coordinate convention:
-
-| Axis | Meaning |
-|---|---|
-| X | Horizontal terrain axis |
-| Y | Elevation |
-| Z | Horizontal terrain axis |
-
-Terrain is sampled over the X-Z plane.
-
-A terrain sample represents:
-
-```text
-P(x, z) = (worldX, elevation, worldZ)
-```
-
-## Current Implementation
-
-### Core
-
-- Error representation through `Error` and `ErrorCode`.
-- Generic `Result<T>` and `Result<void>` types.
-- Explicit success and failure construction.
-- Move-only value support.
-- Checked access to result values and errors.
-
-### Terrain
-
-**TerrainOrigin**
-
-- Represents the horizontal world-space origin.
-- Stores X and Z coordinates.
-- Uses value semantics.
-
-**HeightField**
-
-- Represents terrain using a regular two-dimensional elevation grid.
-- Owns contiguous elevation storage.
-- Uses row-major indexing:
-
-```cpp
-sampleIndex = z * width + x;
-```
-
-- Validates dimensions, spacing, origin, elevation values, and spatial extent.
-- Provides checked sample access and mutation.
-- Provides world-space sample positions using `aryabhatta::math::DVec3`.
-- Exposes read-only elevation access through `std::span<const double>`.
-- Supports independent copy and move semantics.
-
-
-## Build Instructions
-
-### Requirements
-
-- CMake 3.25 or later.
-- GCC 10+ or a compatible C++20 compiler.
-- Git.
-- GLM (required by Aryabhatta).
-
-### Debug Build
+Requirements: CMake 3.25+, a C++20 compiler, Git (when Aryabhatta must be fetched), and Aryabhatta's documented dependencies.
 
 ```bash
 cmake --preset debug
@@ -171,88 +118,80 @@ cmake --build --preset debug --parallel
 ctest --preset debug
 ```
 
-### Release Build
-
-```bash
-cmake --preset release
-cmake --build --preset release --parallel
-ctest --preset release
-```
-
-### Manual Configuration
+Manual configuration:
 
 ```bash
 cmake -S . -B build \
   -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_CXX_COMPILER=g++-10 \
   -DDHARANINIRMANA_BUILD_TESTS=ON \
   -DDHARANINIRMANA_BUILD_RENDERING=OFF
-```
-
-```bash
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-For build options, dependency management, compiler warnings, and troubleshooting, see [Build System Documentation](docs/build-system/BUILD_SYSTEM.md).
+Aryabhatta is pinned to a reviewed commit. Rendering is disabled by default and is not required for the core engine.
 
+## Public Targets
 
-## Testing
-
-The project uses CTest to execute module-level tests.
-
-Current test suites:
-
-| Test suite | Coverage |
+| Target | Responsibility |
 |---|---|
-| `DharaniNirmana.Core` | Error handling, Result types, Aryabhatta integration |
-| `DharaniNirmana.Terrain` | HeightField construction, validation, indexing, mutation, spatial mapping, ownership |
+| `DharaniNirmana::Core` | Foundation and result/error types |
+| `DharaniNirmana::Terrain` | HeightField representation |
+| `DharaniNirmana::Generation` | Procedural generation |
+| `DharaniNirmana::Processing` | Terrain transformations |
+| `DharaniNirmana::Geometry` | Indexed CPU mesh construction |
 
-Latest local verification:
+## API Overview
 
-- Core tests: Passed.
-- Terrain tests: Passed.
-- Total: 2/2 test suites passed.
+### Generation
 
-## Repository Structure
+- `GenerationParameters` describes dimensions, spacing, origin, and request seed.
+- `ValueNoiseParameters` describes algorithm frequency and amplitude.
+- `ValueNoiseGenerator::create()` validates and owns immutable configuration.
+- `generate()` returns an owned `HeightField`; the seed and lattice hash make repeated requests deterministic.
 
-```text
-DharaniNirmana/
-│
-├── CMakeLists.txt
-│
-├── include/
-│   └── dharaninirmana/
-│       ├── core/
-│       └── terrain/
-│
-├── src/
-│   └── terrain/
-│
-├── tests/
-│   ├── core/
-│   └── terrain/
-│
-└── docs/
-    ├── architecture/
-    └── design/
-```
+### Processing
+
+- `smooth()` applies a truncated, uniform box neighborhood. Boundary samples use only in-range neighbors; each iteration reads a complete previous buffer.
+- `normalize()` maps the input minimum and maximum to a finite target range. Constant input maps to the target minimum.
+- Both operations preserve dimensions and spatial metadata and leave the input unchanged.
+
+### Geometry
+
+- `MeshBuilder::build()` emits one vertex per HeightField sample and two indexed triangles per grid cell.
+- Triangle winding is `v00, v01, v10` and `v10, v01, v11`, producing upward-facing normals for flat terrain.
+- Vertex normals are area-weighted; degenerate triangles and invalid mesh data are rejected.
+- `Mesh` owns its vertex and index storage and exposes read-only spans.
+
+## Tests
+
+CTest contains five headless suites:
+
+| Suite | Coverage |
+|---|---|
+| `DharaniNirmana.Core` | Result and error contracts |
+| `DharaniNirmana.Terrain` | HeightField validation, access, mapping, ownership |
+| `DharaniNirmana.Generation` | Configuration, request validation, determinism, numeric limits |
+| `DharaniNirmana.Processing` | Smoothing, normalization, metadata, immutability, extreme values |
+| `DharaniNirmana.Geometry` | Topology, winding, normals, validation, degeneracy |
+
+## Design Documentation
+
+- [Architecture overview](docs/architecture/ARCHITECTURE_OVERVIEW.md)
+- [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
+- [Dependency rules](docs/architecture/DEPENDENCY_RULES.md)
+- [Core API](docs/design/CORE_API.md)
+- [Terrain data API](docs/design/TERRAIN_DATA_API.md)
+- [Generation API](docs/design/GENERATION_API.md)
+- [Processing API](docs/design/PROCESSING_API.md)
+- [Geometry API](docs/design/GEOMETRY_API.md)
+- [Rendering API and deferred adapter contract](docs/design/RENDERING_API.md)
 
 ## Related Projects
 
-- **Aryabhatta:** Mathematical foundation library — https://github.com/rathoddinesh14/Aryabhatta
-- **Vishwakarma:** Graphics library for future rendering integration — https://github.com/rathoddinesh14/vishwakarma
-
-## Development Principles
-
-- Keep Core and Terrain independent of graphics APIs.
-- Avoid unnecessary abstraction layers around Aryabhatta types.
-- Validate public API inputs.
-- Prefer explicit error handling over silent failure.
-- Keep module dependencies aligned with the architecture.
-- Add tests alongside new functionality.
-- Keep optional rendering integration outside the core engine.
+- [Aryabhatta](https://github.com/rathoddinesh14/Aryabhatta) — mathematical foundation.
+- [Vishwakarma](https://github.com/rathoddinesh14/vishwakarma) — graphics library for a future optional rendering adapter.
 
 ## License
 
-MIT License.
+MIT.

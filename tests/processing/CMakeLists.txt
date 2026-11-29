@@ -1,0 +1,4 @@
+add_executable(dharaninirmana_processing_tests processing_tests.cpp)
+target_link_libraries(dharaninirmana_processing_tests PRIVATE DharaniNirmana::Processing)
+dharaninirmana_configure_compiled_target(dharaninirmana_processing_tests)
+add_test(NAME DharaniNirmana.Processing COMMAND dharaninirmana_processing_tests)

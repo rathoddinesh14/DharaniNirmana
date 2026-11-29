@@ -23,11 +23,16 @@ Its initial directory structure is:
 ```text
 .
 ├── include/dharaninirmana/processing/
-│   └── [operation-specific public headers]
+│   ├── smoothing_parameters.hpp
+│   ├── smoothing.hpp
+│   ├── normalization_parameters.hpp
+│   └── normalize.hpp
 ├── src/processing/
-│   └── [operation implementations]
+│   ├── smoothing.cpp
+│   └── normalize.cpp
 └── tests/processing/
-    └── [operation tests]
+    ├── CMakeLists.txt
+    └── processing_tests.cpp
 ```
 
 Exact filenames will be selected as the operation interfaces are finalized.
@@ -130,9 +135,9 @@ Where:
 - $N(i,j)$ is the selected neighborhood.
 - $h'_{i,j}$ is the resulting elevation.
 
-The initial implementation may use a uniform box neighborhood.
+The initial implementation uses a uniform box neighborhood. `SmoothingParameters` exposes a non-negative `radius` and an `iterations` count (at least one). A radius of zero is an identity transformation.
 
-The exact neighborhood size and boundary policy must be exposed through documented processing parameters.
+The neighborhood is truncated at terrain boundaries. Each iteration reads from a complete immutable input buffer and writes to a separate output buffer.
 
 ### 7.3 Boundary Policy
 
@@ -212,6 +217,8 @@ For a fixed small neighborhood, this may be achieved through bounded weights or 
 
 For more general neighborhoods, use a stable accumulation strategy.
 
+The current uniform-box implementation finds the maximum absolute elevation, scales every contributing elevation by that magnitude, accumulates the scaled values in `long double`, divides by the actual sample count, and rescales. It handles an all-zero neighborhood without division by zero.
+
 ### 8.2 Zero Magnitude
 
 If all contributing elevations are zero:
@@ -276,6 +283,8 @@ However, this direct expression is not sufficiently robust for all finite `doubl
 The implementation must use an overflow-aware formulation.
 
 ### 9.2 Parameter Validation
+
+`NormalizationParameters` contains `targetMinimum` and `targetMaximum`.
 
 The normalization operation must validate:
 

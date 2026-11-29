@@ -1,0 +1,4 @@
+add_executable(dharaninirmana_geometry_tests geometry_tests.cpp)
+target_link_libraries(dharaninirmana_geometry_tests PRIVATE DharaniNirmana::Geometry)
+dharaninirmana_configure_compiled_target(dharaninirmana_geometry_tests)
+add_test(NAME DharaniNirmana.Geometry COMMAND dharaninirmana_geometry_tests)

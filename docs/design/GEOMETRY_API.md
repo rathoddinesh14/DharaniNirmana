@@ -84,7 +84,7 @@ The Mesh owns both vertex and index storage.
 
 Public access should not permit uncontrolled mutation that bypasses validation.
 
-The exact API may provide additional construction and inspection facilities, but ownership and validity guarantees must remain consistent.
+The initial public API provides `Mesh::create(vertices, indices)` as a validating factory. Read-only spans expose the owned buffers. `MeshBuilder::build(const terrain::HeightField&)` constructs a mesh from a HeightField, and the free `validate(const Mesh&)` function checks structural and numerical invariants.
 
 ## 4. Indexed Mesh Representation
 
@@ -270,9 +270,7 @@ $$
 n = \frac{N}{\|N\|}
 $$
 
-A vertex with no valid contributing surface area cannot receive a meaningful normal.
-
-The builder must reject such a mesh or report the invalid normal according to the documented construction policy.
+The implementation computes each face direction from independently scaled edge vectors. Face-area magnitudes are represented with a mantissa/exponent pair and accumulated at a per-vertex scale, avoiding direct multiplication of extreme edge magnitudes. The accumulated direction is normalized before conversion to double precision. A vertex with no valid contributing surface area cannot receive a meaningful normal.
 
 The initial policy is to reject meshes containing vertices whose accumulated normal cannot be normalized.
 

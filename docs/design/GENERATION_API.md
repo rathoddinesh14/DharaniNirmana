@@ -26,6 +26,7 @@ Its initial files are organized as follows:
 ├── src/generation/
 │   └── value_noise_generator.cpp
 └── tests/generation/
+    ├── CMakeLists.txt
     └── value_noise_generator_tests.cpp
 ```
 
@@ -115,7 +116,8 @@ Conceptually:
 namespace dharaninirmana::generation {
 
 struct ValueNoiseParameters {
-    // Algorithm-specific configuration.
+    double frequency{0.01}; // noise-space units per world-space unit
+    double amplitude{1.0};  // output range is [-amplitude, amplitude]
 };
 }
 ```
@@ -169,7 +171,11 @@ Validation includes:
 - Integer parameters must satisfy documented algorithm limits.
 - Combinations of parameters must remain within supported numerical limits.
 
-The exact validation rules depend on the algorithm.
+For the initial ValueNoise implementation:
+
+- Frequency must be finite and strictly positive.
+- Amplitude must be finite and non-negative.
+- The generator stores a copy of its configuration.
 
 If configuration is invalid, the factory returns a failure result with a useful diagnostic.
 
@@ -259,7 +265,7 @@ A conceptual evaluation follows these steps:
 4. Interpolate the values.
 5. Apply the configured amplitude and other algorithm-specific transformations.
 
-The implementation must produce deterministic lattice values.
+The implementation uses a fixed 64-bit integer mixing function to derive a lattice value in [-1, 1) from the request seed and signed lattice coordinates. Quintic fade interpolation is applied along each axis before bilinear interpolation.
 
 The lattice value must depend only on the documented seed and lattice coordinates.
 

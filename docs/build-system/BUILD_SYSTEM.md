@@ -32,7 +32,7 @@ The build system provides:
 | DHARANINIRMANA_ENABLE_WARNINGS | ON | Enable recommended compiler warnings |
 | DHARANINIRMANA_WARNINGS_AS_ERRORS | OFF | Treat warnings as errors |
 
-Rendering is not implemented yet. Keep it disabled.
+The core terrain modules are fully CPU-side. The optional Vishwakarma Rendering adapter is deferred and is not part of this implementation increment; keep it disabled. Enabling it fails configuration explicitly rather than silently omitting the requested target.
 
 ## Configure and Build Using Presets
 
@@ -162,6 +162,9 @@ Current suites:
 
 - `DharaniNirmana.Core`
 - `DharaniNirmana.Terrain`
+- `DharaniNirmana.Generation`
+- `DharaniNirmana.Processing`
+- `DharaniNirmana.Geometry`
 
 Run all tests:
 
