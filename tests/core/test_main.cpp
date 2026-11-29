@@ -1,3 +1,4 @@
+#include <aryabhatta/math/math.hpp>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -5,8 +6,6 @@
 #include <string>
 #include <type_traits>
 #include <utility>
-
-#include <aryabhatta/math/math.hpp>
 
 #include "dharaninirmana/core/error.hpp"
 #include "dharaninirmana/core/error_code.hpp"
@@ -45,13 +44,11 @@ void testAryabhattaTypes() {
     static_assert(std::is_same_v<decltype(DVec3{}.x), double>);
 
     const DVec2 point2{1.25, -2.5};
-    check(point2.x == 1.25 && point2.y == -2.5,
-          "Aryabhatta DVec2 is usable directly");
+    check(point2.x == 1.25 && point2.y == -2.5, "Aryabhatta DVec2 is usable directly");
 
     const double precise = 1.0 + 1e-10;
     const DVec3 preciseVector{precise, precise, precise};
-    check(preciseVector.x == precise,
-          "Aryabhatta DVec3 preserves double precision");
+    check(preciseVector.x == precise, "Aryabhatta DVec3 preserves double precision");
 }
 
 } // namespace

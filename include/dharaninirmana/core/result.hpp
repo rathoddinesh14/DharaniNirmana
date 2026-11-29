@@ -32,7 +32,7 @@ public:
         return std::get<0>(storage_);
     }
 
-    const T& value() const & {
+    const T& value() const& {
         ensureValue();
         return std::get<0>(storage_);
     }
@@ -47,7 +47,7 @@ public:
         return std::get<1>(storage_);
     }
 
-    const Error& error() const & {
+    const Error& error() const& {
         ensureError();
         return std::get<1>(storage_);
     }
@@ -100,7 +100,7 @@ public:
         return *error_;
     }
 
-    const Error& error() const & {
+    const Error& error() const& {
         ensureError();
         return *error_;
     }

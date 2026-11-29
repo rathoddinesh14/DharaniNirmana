@@ -1,26 +1,32 @@
 #include <cstdlib>
 #include <iostream>
 #include <new>
-#include <utility>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
-
 #include <vishwakarma/graphics/IDevice.hpp>
+
 #include "dharaninirmana/geometry/mesh.hpp"
 #include "dharaninirmana/rendering/mesh_renderer.hpp"
 
 namespace {
 int failures = 0;
 void check(bool condition, const char* message) {
-    if (!condition) { std::cerr << "[FAIL] " << message << '\n'; ++failures; }
-    else { std::cout << "[PASS] " << message << '\n'; }
+    if (!condition) {
+        std::cerr << "[FAIL] " << message << '\n';
+        ++failures;
+    } else {
+        std::cout << "[PASS] " << message << '\n';
+    }
 }
 
 class RecordingDevice final : public vishwakarma::graphics::IDevice {
 public:
     RecordingDevice() = default;
-    vishwakarma::graphics::Backend backend() const noexcept override { return vishwakarma::graphics::Backend::OpenGL; }
+    vishwakarma::graphics::Backend backend() const noexcept override {
+        return vishwakarma::graphics::Backend::OpenGL;
+    }
     void resize(int, int) override {}
     void beginFrame(const vishwakarma::graphics::Color&) override { ++beginFrameCalls; }
     void drawPoints(const float*, std::size_t) override {}
@@ -28,10 +34,14 @@ public:
     void drawTriangles(const float* data, std::size_t count) override {
         ++drawCalls;
         submitted.assign(data, data + count * 7U);
-        if (failureMode == 1) throw std::runtime_error("simulated device failure");
-        if (failureMode == 2) throw std::logic_error("simulated invalid device state");
-        if (failureMode == 3) throw std::bad_alloc{};
-        if (failureMode == 4) throw std::length_error("simulated draw size limit");
+        if (failureMode == 1)
+            throw std::runtime_error("simulated device failure");
+        if (failureMode == 2)
+            throw std::logic_error("simulated invalid device state");
+        if (failureMode == 3)
+            throw std::bad_alloc{};
+        if (failureMode == 4)
+            throw std::length_error("simulated draw size limit");
     }
     void endFrame() override { ++endFrameCalls; }
     std::string_view name() const noexcept override { return "RecordingDevice"; }
@@ -43,15 +53,15 @@ public:
 };
 
 dharaninirmana::geometry::Mesh makeTriangle() {
+    using aryabhatta::math::DVec3;
     using dharaninirmana::geometry::Mesh;
     using dharaninirmana::geometry::Vertex;
-    using aryabhatta::math::DVec3;
-    auto mesh = Mesh::create({
-        Vertex{DVec3{0,0,0}, DVec3{0,1,0}},
-        Vertex{DVec3{1,0,0}, DVec3{0,1,0}},
-        Vertex{DVec3{0,0,1}, DVec3{0,1,0}}
-    }, {0,2,1});
-    if (!mesh) std::abort();
+    auto mesh = Mesh::create({Vertex{DVec3{0, 0, 0}, DVec3{0, 1, 0}},
+                              Vertex{DVec3{1, 0, 0}, DVec3{0, 1, 0}},
+                              Vertex{DVec3{0, 0, 1}, DVec3{0, 1, 0}}},
+                             {0, 2, 1});
+    if (!mesh)
+        std::abort();
     return std::move(mesh).value();
 }
 
@@ -82,23 +92,29 @@ void testRendererRejectsInvalidColorAndPropagatesDeviceFailure() {
           "translate general device exceptions into Result errors");
     device.failureMode = 2;
     auto invalidState = renderer.render(device, mesh);
-    check(!invalidState && invalidState.error().code() == dharaninirmana::core::ErrorCode::InvalidState,
+    check(!invalidState &&
+              invalidState.error().code() == dharaninirmana::core::ErrorCode::InvalidState,
           "translate device logic errors into InvalidState");
     device.failureMode = 3;
     auto exhausted = renderer.render(device, mesh);
-    check(!exhausted && exhausted.error().code() == dharaninirmana::core::ErrorCode::ResourceExhausted,
+    check(!exhausted &&
+              exhausted.error().code() == dharaninirmana::core::ErrorCode::ResourceExhausted,
           "translate device allocation failures into ResourceExhausted");
     device.failureMode = 4;
     auto unsupported = renderer.render(device, mesh);
-    check(!unsupported && unsupported.error().code() == dharaninirmana::core::ErrorCode::UnsupportedOperation,
+    check(!unsupported &&
+              unsupported.error().code() == dharaninirmana::core::ErrorCode::UnsupportedOperation,
           "translate device draw-size limits into UnsupportedOperation");
 }
-}
+} // namespace
 
 int main() {
     testRendererSubmitsWithoutOwningFrameLifecycle();
     testRendererRejectsInvalidColorAndPropagatesDeviceFailure();
-    if (failures != 0) { std::cerr << failures << " renderer test(s) failed\n"; return EXIT_FAILURE; }
+    if (failures != 0) {
+        std::cerr << failures << " renderer test(s) failed\n";
+        return EXIT_FAILURE;
+    }
     std::cout << "All renderer tests passed.\n";
     return EXIT_SUCCESS;
 }

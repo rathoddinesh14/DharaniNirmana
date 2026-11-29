@@ -13,13 +13,10 @@ public:
     [[nodiscard]] core::Result<terrain::HeightField>
     generate(const GenerationParameters& parameters) const;
 
-    [[nodiscard]] const ValueNoiseParameters& parameters() const noexcept {
-        return parameters_;
-    }
+    [[nodiscard]] const ValueNoiseParameters& parameters() const noexcept { return parameters_; }
 
 private:
-    explicit ValueNoiseGenerator(ValueNoiseParameters parameters)
-        : parameters_(parameters) {}
+    explicit ValueNoiseGenerator(ValueNoiseParameters parameters) : parameters_(parameters) {}
     ValueNoiseParameters parameters_;
 };
 } // namespace dharaninirmana::generation

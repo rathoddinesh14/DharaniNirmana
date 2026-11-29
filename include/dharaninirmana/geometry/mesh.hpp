@@ -2,8 +2,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
-#include <vector>
 #include <utility>
+#include <vector>
+
 #include "dharaninirmana/core/result.hpp"
 #include "dharaninirmana/geometry/vertex.hpp"
 
@@ -13,8 +14,8 @@ class Mesh;
 
 class Mesh {
 public:
-    [[nodiscard]] static core::Result<Mesh> create(
-        std::vector<Vertex> vertices, std::vector<std::uint32_t> indices);
+    [[nodiscard]] static core::Result<Mesh> create(std::vector<Vertex> vertices,
+                                                   std::vector<std::uint32_t> indices);
 
     [[nodiscard]] std::span<const Vertex> vertices() const noexcept { return vertices_; }
     [[nodiscard]] std::span<const std::uint32_t> indices() const noexcept { return indices_; }

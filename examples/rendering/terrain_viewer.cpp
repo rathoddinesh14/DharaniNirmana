@@ -1,7 +1,6 @@
 #include <exception>
 #include <iostream>
 #include <memory>
-
 #include <vishwakarma/graphics/DeviceFactory.hpp>
 #include <vishwakarma/graphics/Types.hpp>
 #include <vishwakarma/platform/Window.hpp>
@@ -13,9 +12,8 @@
 int main() {
     using namespace dharaninirmana;
 
-    auto field = terrain::HeightField::create(
-        3, 3, 0.8, 0.8, terrain::TerrainOrigin{-0.8, -0.8},
-        {0.0, 0.15, 0.0, 0.15, 0.45, 0.15, 0.0, 0.15, 0.0});
+    auto field = terrain::HeightField::create(3, 3, 0.8, 0.8, terrain::TerrainOrigin{-0.8, -0.8},
+                                              {0.0, 0.15, 0.0, 0.15, 0.45, 0.15, 0.0, 0.15, 0.0});
     if (!field) {
         std::cerr << field.error().message() << '\n';
         return 1;
@@ -27,13 +25,16 @@ int main() {
     }
 
     try {
-        vishwakarma::platform::Window window({
-            .width = 960, .height = 640, .title = "DharaniNirmana Terrain",
-            .resizable = true, .debugContext = false});
-        auto device = vishwakarma::graphics::createDevice(
-            vishwakarma::graphics::Backend::OpenGL, window);
+        vishwakarma::platform::Window window({.width = 960,
+                                              .height = 640,
+                                              .title = "DharaniNirmana Terrain",
+                                              .resizable = true,
+                                              .debugContext = false});
+        auto device =
+            vishwakarma::graphics::createDevice(vishwakarma::graphics::Backend::OpenGL, window);
         window.setResizeCallback([&device](int width, int height) {
-            if (device) device->resize(width, height);
+            if (device)
+                device->resize(width, height);
         });
 
         rendering::MeshRenderer renderer;

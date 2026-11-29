@@ -14,10 +14,9 @@ namespace dharaninirmana::rendering {
 /// The caller owns the device and frame lifecycle.
 class MeshRenderer {
 public:
-    [[nodiscard]] core::Result<void> render(
-        vishwakarma::graphics::IDevice& device,
-        const geometry::Mesh& mesh,
-        const RenderParameters& parameters = {}) const;
+    [[nodiscard]] core::Result<void> render(vishwakarma::graphics::IDevice& device,
+                                            const geometry::Mesh& mesh,
+                                            const RenderParameters& parameters = {}) const;
 };
 
 } // namespace dharaninirmana::rendering
