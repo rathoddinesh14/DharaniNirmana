@@ -1,0 +1,4 @@
+add_executable(dharaninirmana_generation_tests value_noise_generator_tests.cpp)
+target_link_libraries(dharaninirmana_generation_tests PRIVATE DharaniNirmana::Generation)
+dharaninirmana_configure_compiled_target(dharaninirmana_generation_tests)
+add_test(NAME DharaniNirmana.Generation COMMAND dharaninirmana_generation_tests)

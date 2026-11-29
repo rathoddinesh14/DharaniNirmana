@@ -712,7 +712,7 @@ When disabled:
 - No core target may require Vishwakarma.
 - No graphics context is required by core module tests.
 
-When enabled, the Rendering target may be built and linked against Vishwakarma.
+The Rendering target is reserved for the future adapter implementation. In the current CPU-only milestone, enabling the option fails configuration explicitly; the core targets remain buildable with the option OFF.
 
 ## 14. Testing Boundary
 

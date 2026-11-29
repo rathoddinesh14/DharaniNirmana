@@ -275,9 +275,9 @@ These targets form the core terrain engine.
 DharaniNirmana::Rendering
 ```
 
-This target is built only when rendering integration is enabled.
+This is a reserved future target. The current CPU-only milestone does not create it because the Vishwakarma adapter has not yet been implemented. Once implemented, it will be built only when rendering integration is enabled.
 
-It links against:
+It will link against:
 
 ```text
 Vishwakarma::Graphics
@@ -302,7 +302,7 @@ Aryabhatta remains an explicit public dependency of Core. Engine APIs that expos
 | DharaniNirmana::Generation | DharaniNirmana::Core, DharaniNirmana::Terrain |
 | DharaniNirmana::Processing | DharaniNirmana::Core, DharaniNirmana::Terrain |
 | DharaniNirmana::Geometry | DharaniNirmana::Core, DharaniNirmana::Terrain |
-| DharaniNirmana::Rendering | DharaniNirmana::Core, DharaniNirmana::Geometry, Vishwakarma::Graphics |
+| DharaniNirmana::Rendering (future) | DharaniNirmana::Core, DharaniNirmana::Geometry, Vishwakarma::Graphics |
 
 Dependencies should use PRIVATE linkage unless consumers genuinely require the dependency's public types or headers.
 
@@ -332,14 +332,7 @@ When rendering is disabled:
 - No graphics context is required.
 - Core tests can run in a headless environment.
 
-When rendering is enabled:
-
-- Vishwakarma must be available.
-- The Rendering target is built.
-- Rendering integration tests may be enabled.
-- Example applications may demonstrate the full pipeline.
-
-The exact Vishwakarma discovery mechanism will be defined in the CMake design.
+In the current implementation, setting `DHARANINIRMANA_BUILD_RENDERING=ON` fails configuration with an explicit message. This prevents an unsupported or partially wired integration from appearing to work. When the adapter is implemented, the option will discover Vishwakarma, build the Rendering target, and enable its integration tests and examples.
 
 Aryabhatta discovery must be handled independently of the Rendering option. Disabling Rendering must not disable or bypass Core's Aryabhatta dependency.
 
