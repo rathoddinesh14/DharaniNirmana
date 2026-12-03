@@ -101,7 +101,12 @@ dharaninirmana_add_compiled_module(Terrain
     SOURCES src/terrain/height_field.cpp
     PUBLIC_DEPENDENCIES DharaniNirmana::Core)
 dharaninirmana_add_compiled_module(Generation
-    SOURCES src/generation/value_noise_generator.cpp
+    SOURCES
+        src/generation/value_noise_generator.cpp
+        src/generation/fractal_generator.cpp
+        src/generation/heightmap_generator.cpp
+        src/generation/diamond_square_generator.cpp
+        src/generation/fault_formation_generator.cpp
     PUBLIC_DEPENDENCIES DharaniNirmana::Core DharaniNirmana::Terrain)
 dharaninirmana_add_compiled_module(Processing
     SOURCES src/processing/smoothing.cpp src/processing/normalize.cpp

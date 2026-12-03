@@ -2,7 +2,10 @@
 
 **A modular, graphics-independent C++20 terrain generation engine.**
 
-DharaniNirmana provides validated terrain data, deterministic procedural generation, non-mutating terrain processing, and CPU-side indexed mesh construction. The core engine is designed for headless use. Rendering is a separate optional integration boundary.
+DharaniNirmana provides validated terrain data, deterministic procedural
+generation, non-mutating terrain processing, and CPU-side indexed mesh
+construction. The core engine is designed for headless use. Rendering is a
+separate optional integration boundary.
 
 ## Implemented Modules
 
@@ -10,7 +13,7 @@ DharaniNirmana provides validated terrain data, deterministic procedural generat
 |---|---|
 | Core | `Error`, `ErrorCode`, `Result<T>`, `Result<void>` |
 | Terrain | `TerrainOrigin`, validated row-major `HeightField` |
-| Generation | Seeded deterministic 2D value-noise generation |
+| Generation | Seeded value noise, heightmap conversion, Diamond-Square, and fault formation |
 | Processing | Iterative box smoothing and elevation normalization |
 | Geometry | Indexed triangle mesh construction, validation, area-weighted vertex normals |
 | Rendering | Optional Vishwakarma mesh-submission adapter and seven-float vertex conversion |
@@ -44,7 +47,8 @@ Generation Processing Geometry
 
 ## Quick Start
 
-The following example creates a deterministic heightfield, smooths it, normalizes its elevation range, and builds an indexed mesh.
+This example generates terrain with value noise, smooths it, normalizes its
+elevation range, and builds an indexed mesh.
 
 ```cpp
 #include <iostream>
@@ -112,7 +116,8 @@ int main() {
 
 ## Build
 
-Requirements: CMake 3.25+, a C++20 compiler, Git (when Aryabhatta must be fetched), and Aryabhatta's documented dependencies.
+Requirements: CMake 3.25+, a C++20 compiler, Git (when Aryabhatta must be
+fetched), and Aryabhatta's documented dependencies.
 
 ```bash
 cmake --preset debug
@@ -131,9 +136,12 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-Aryabhatta is pinned to `04408d3f001c037364f98807a2dca097b693c012`; Vishwakarma is pinned to `138ead3f01ad3c8da95a3d02fe380357440e4606`. Rendering is disabled by default and is not required for the core engine.
+Aryabhatta is pinned to `04408d3f001c037364f98807a2dca097b693c012`;
+Vishwakarma is pinned to `138ead3f01ad3c8da95a3d02fe380357440e4606`.
+Rendering is disabled by default and is not required for the core engine.
 
-To build the optional adapter (requires OpenGL development files and GLFW/X11 dependencies):
+To build the optional adapter (requires OpenGL development files and
+GLFW/X11 dependencies):
 
 ```bash
 cmake --preset rendering-debug
@@ -142,7 +150,8 @@ ctest --preset rendering-debug
 ./build/rendering/dharaninirmana_terrain_viewer
 ```
 
-For an existing local Vishwakarma checkout, set `DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to avoid fetching it.
+For an existing local Vishwakarma checkout, set
+`DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to avoid fetching it.
 
 ## Public Targets
 
@@ -150,7 +159,7 @@ For an existing local Vishwakarma checkout, set `DHARANINIRMANA_VISHWAKARMA_SOUR
 |---|---|
 | `DharaniNirmana::Core` | Foundation and result/error types |
 | `DharaniNirmana::Terrain` | HeightField representation |
-| `DharaniNirmana::Generation` | Procedural generation |
+| `DharaniNirmana::Generation` | Procedural and heightmap generation |
 | `DharaniNirmana::Processing` | Terrain transformations |
 | `DharaniNirmana::Geometry` | Indexed CPU mesh construction |
 | `DharaniNirmana::Rendering` | Optional Vishwakarma mesh submission adapter (requires rendering option) |
@@ -160,41 +169,99 @@ For an existing local Vishwakarma checkout, set `DHARANINIRMANA_VISHWAKARMA_SOUR
 ### Generation
 
 - `GenerationParameters` describes dimensions, spacing, origin, and request seed.
-- `ValueNoiseParameters` describes algorithm frequency and amplitude.
-- `ValueNoiseGenerator::create()` validates and owns immutable configuration.
-- `generate()` returns an owned `HeightField`; the seed and lattice hash make repeated requests deterministic.
+- `TerrainGenerator` defines the common interface; concrete generators return
+  `core::Result<terrain::HeightField>` and preserve request spatial metadata.
+- `ValueNoiseGenerator` produces seeded, deterministic 2D value noise.
+- `HeightmapGenerator` accepts row-major `double` samples and applies
+  `source * verticalScale + verticalOffset`. Image decoding is intentionally
+  left to a separate I/O adapter.
+- `DiamondSquareGenerator` alternates diamond and square displacement steps.
+  It requires a square grid whose side length is `2^n + 1`; unsupported
+  dimensions return `InvalidArgument`.
+- `FaultFormationGenerator` applies seeded random fault lines and supports
+  rectangular grids with width and depth of at least two.
+- The generators produce elevation data only; mesh construction and rendering
+  remain separate modules.
+- `std::uniform_real_distribution` is deterministic within a given standard
+  library implementation, but the C++ standard does not promise bit-identical
+  distributions across different library implementations.
+
+For example, Diamond-Square can be used directly when a `2^n + 1` grid is
+appropriate:
+
+```cpp
+#include "dharaninirmana/generation/diamond_square_generator.hpp"
+
+using namespace dharaninirmana::generation;
+
+auto generator = DiamondSquareGenerator::create(
+    DiamondSquareParameters{0.55, 25.0});
+if (!generator) {
+    // Handle generator.error()
+    return;
+}
+
+GenerationParameters request;
+request.width = 257;
+request.depth = 257;
+request.spacingX = 2.0;
+request.spacingZ = 2.0;
+request.seed = 20261204;
+
+auto result = generator.value().generate(request);
+if (!result) {
+    // Handle result.error()
+    return;
+}
+
+const terrain::HeightField& field = result.value();
+```
 
 ### Processing
 
-- `smooth()` applies a truncated, uniform box neighborhood. Boundary samples use only in-range neighbors; each iteration reads a complete previous buffer.
-- `normalize()` maps the input minimum and maximum to a finite target range. Constant input maps to the target minimum.
-- Both operations preserve dimensions and spatial metadata and leave the input unchanged.
+- `smooth()` applies a truncated, uniform box neighborhood. Boundary samples
+  use only in-range neighbors; each iteration reads a complete previous buffer.
+- `normalize()` maps the input minimum and maximum to a finite target range.
+  Constant input maps to the target minimum.
+- Both operations preserve dimensions and spatial metadata and leave the input
+  unchanged.
 
 ### Geometry
 
-- `MeshBuilder::build()` emits one vertex per HeightField sample and two indexed triangles per grid cell.
-- Triangle winding is `v00, v01, v10` and `v10, v01, v11`, producing upward-facing normals for flat terrain.
-- Vertex normals are area-weighted; degenerate triangles and invalid mesh data are rejected.
+- `MeshBuilder::build()` emits one vertex per HeightField sample and two indexed
+  triangles per grid cell.
+- Triangle winding is `v00, v01, v10` and `v10, v01, v11`, producing
+  upward-facing normals for flat terrain.
+- Vertex normals are area-weighted; degenerate triangles and invalid mesh data
+  are rejected.
 - `Mesh` owns its vertex and index storage and exposes read-only spans.
 
 ### Rendering
 
-- `RenderColor` and `RenderParameters` are owned by DharaniNirmana and do not expose Vishwakarma types.
-- `MeshRenderer::render()` validates and converts a canonical indexed `Mesh`, then calls `IDevice::drawTriangles()`.
-- Each submitted vertex is `x, y, z, r, g, b, a`; source indices determine triangle order.
-- The caller owns `Window`, `IDevice`, frame begin/end, event polling, and buffer swapping. The renderer owns neither device nor mesh.
-- The adapter translates allocation, size-limit, invalid-state, and device exceptions into `Result<void>` errors.
-- Current Vishwakarma draws clip-space positions directly; camera transforms, normals, shaders, indexed drawing, and GPU caching are outside this integration.
+- `RenderColor` and `RenderParameters` are owned by DharaniNirmana and do not
+  expose Vishwakarma types.
+- `MeshRenderer::render()` validates and converts a canonical indexed `Mesh`,
+  then calls `IDevice::drawTriangles()`.
+- Each submitted vertex is `x, y, z, r, g, b, a`; source indices determine
+  triangle order.
+- The caller owns `Window`, `IDevice`, frame begin/end, event polling, and buffer
+  swapping. The renderer owns neither device nor mesh.
+- The adapter translates allocation, size-limit, invalid-state, and device
+  exceptions into `Result<void>` errors.
+- Current Vishwakarma draws clip-space positions directly; camera transforms,
+  normals, shaders, indexed drawing, and GPU caching are outside this integration.
 
 ## Tests
 
-CTest contains five headless core suites, plus two adapter suites when rendering is enabled:
+CTest contains six headless suites, plus two adapter suites when rendering is
+enabled:
 
 | Suite | Coverage |
 |---|---|
 | `DharaniNirmana.Core` | Result and error contracts |
 | `DharaniNirmana.Terrain` | HeightField validation, access, mapping, ownership |
-| `DharaniNirmana.Generation` | Configuration, request validation, determinism, numeric limits |
+| `DharaniNirmana.Generation` | Value-noise configuration, request validation, determinism, numeric limits |
+| `DharaniNirmana.TerrainGenerators` | Heightmap, Diamond-Square, and fault-formation behavior |
 | `DharaniNirmana.Processing` | Smoothing, normalization, metadata, immutability, extreme values |
 | `DharaniNirmana.Geometry` | Topology, winding, normals, validation, degeneracy |
 | `DharaniNirmana.Rendering.MeshConversion` | Indexed expansion, ordering, color, float range, source immutability |
@@ -203,15 +270,16 @@ CTest contains five headless core suites, plus two adapter suites when rendering
 ## Design Documentation
 
 - [Architecture overview](docs/architecture/ARCHITECTURE_OVERVIEW.md)
+- [Component model](docs/architecture/COMPONENT_MODEL.md)
 - [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
 - [Dependency rules](docs/architecture/DEPENDENCY_RULES.md)
+- [Build system](docs/build-system/BUILD_SYSTEM.md)
 - [Core API](docs/design/CORE_API.md)
 - [Terrain data API](docs/design/TERRAIN_DATA_API.md)
 - [Generation API](docs/design/GENERATION_API.md)
 - [Processing API](docs/design/PROCESSING_API.md)
 - [Geometry API](docs/design/GEOMETRY_API.md)
-- [Rendering API and Vishwakarma adapter contract](docs/design/RENDERING_API.md)
-- [Vishwakarma integration implementation report](docs/RENDERING_INTEGRATION_REPORT.md)
+- [Rendering API](docs/design/RENDERING_API.md)
 
 ## Related Projects
 
