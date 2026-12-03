@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   quality:
-    uses: rathoddinesh14/cpp-devkit/.github/workflows/cpp-quality.yml@v1.0.0
+    uses: rathoddinesh14/cpp-devkit/.github/workflows/cpp-quality.yml@main
     with:
       config_ref: v1.0.0
       run_format: true
