@@ -4,7 +4,6 @@
 #include "dharaninirmana/terrain/height_field.hpp"
 
 namespace dharaninirmana::processing {
-[[nodiscard]] core::Result<terrain::HeightField>
-smooth(const terrain::HeightField& input,
-       const SmoothingParameters& parameters = {});
+[[nodiscard]] core::Result<terrain::HeightField> smooth(const terrain::HeightField& input,
+                                                        const SmoothingParameters& parameters = {});
 } // namespace dharaninirmana::processing

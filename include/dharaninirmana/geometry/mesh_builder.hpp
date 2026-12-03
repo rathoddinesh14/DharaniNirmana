@@ -6,7 +6,6 @@
 namespace dharaninirmana::geometry {
 class MeshBuilder {
 public:
-    [[nodiscard]] static core::Result<Mesh>
-    build(const terrain::HeightField& heightField);
+    [[nodiscard]] static core::Result<Mesh> build(const terrain::HeightField& heightField);
 };
 } // namespace dharaninirmana::geometry

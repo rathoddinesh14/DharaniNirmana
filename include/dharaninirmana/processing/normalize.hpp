@@ -5,6 +5,5 @@
 
 namespace dharaninirmana::processing {
 [[nodiscard]] core::Result<terrain::HeightField>
-normalize(const terrain::HeightField& input,
-          const NormalizationParameters& parameters = {});
+normalize(const terrain::HeightField& input, const NormalizationParameters& parameters = {});
 } // namespace dharaninirmana::processing

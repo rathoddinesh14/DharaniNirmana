@@ -275,7 +275,7 @@ These targets form the core terrain engine.
 DharaniNirmana::Rendering
 ```
 
-This is a reserved future target. The current CPU-only milestone does not create it because the Vishwakarma adapter has not yet been implemented. Once implemented, it will be built only when rendering integration is enabled.
+This optional target is implemented and is built only when `DHARANINIRMANA_BUILD_RENDERING=ON`.
 
 It will link against:
 
@@ -302,7 +302,7 @@ Aryabhatta remains an explicit public dependency of Core. Engine APIs that expos
 | DharaniNirmana::Generation | DharaniNirmana::Core, DharaniNirmana::Terrain |
 | DharaniNirmana::Processing | DharaniNirmana::Core, DharaniNirmana::Terrain |
 | DharaniNirmana::Geometry | DharaniNirmana::Core, DharaniNirmana::Terrain |
-| DharaniNirmana::Rendering (future) | DharaniNirmana::Core, DharaniNirmana::Geometry, Vishwakarma::Graphics |
+| DharaniNirmana::Rendering | DharaniNirmana::Geometry, Vishwakarma::Graphics |
 
 Dependencies should use PRIVATE linkage unless consumers genuinely require the dependency's public types or headers.
 
@@ -332,7 +332,7 @@ When rendering is disabled:
 - No graphics context is required.
 - Core tests can run in a headless environment.
 
-In the current implementation, setting `DHARANINIRMANA_BUILD_RENDERING=ON` fails configuration with an explicit message. This prevents an unsupported or partially wired integration from appearing to work. When the adapter is implemented, the option will discover Vishwakarma, build the Rendering target, and enable its integration tests and examples.
+When `DHARANINIRMANA_BUILD_RENDERING=ON`, CMake uses the pinned Vishwakarma revision (or `DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR` when supplied), builds the Rendering target, and enables adapter tests. The optional terrain viewer can be built with `DHARANINIRMANA_BUILD_RENDERING_EXAMPLE=ON`.
 
 Aryabhatta discovery must be handled independently of the Rendering option. Disabling Rendering must not disable or bypass Core's Aryabhatta dependency.
 

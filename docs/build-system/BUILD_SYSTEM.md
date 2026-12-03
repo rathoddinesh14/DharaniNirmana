@@ -20,6 +20,7 @@ The build system provides:
 - GCC 10+ or a compatible C++20 compiler.
 - Git.
 - GLM (required by Aryabhatta).
+- When rendering is enabled: OpenGL development libraries and GLFW platform dependencies (including X11 development packages on Linux).
 - Make or another supported build tool.
 
 ## Build Options
@@ -28,13 +29,26 @@ The build system provides:
 |---|---|---|
 | DHARANINIRMANA_BUILD_TESTS | ON | Build unit tests |
 | DHARANINIRMANA_BUILD_RENDERING | OFF | Enable rendering integration |
+| DHARANINIRMANA_BUILD_RENDERING_EXAMPLE | OFF | Build the terrain viewer sample (requires rendering) |
+| DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR | Empty | Use an existing Vishwakarma checkout instead of fetching the pinned revision |
 | DHARANINIRMANA_FETCH_ARYABHATTA | ON | Fetch Aryabhatta if not installed |
 | DHARANINIRMANA_ENABLE_WARNINGS | ON | Enable recommended compiler warnings |
 | DHARANINIRMANA_WARNINGS_AS_ERRORS | OFF | Treat warnings as errors |
 
-The core terrain modules are fully CPU-side. The optional Vishwakarma Rendering adapter is deferred and is not part of this implementation increment; keep it disabled. Enabling it fails configuration explicitly rather than silently omitting the requested target.
+The core terrain modules are fully CPU-side. The optional Vishwakarma Rendering adapter is enabled with `DHARANINIRMANA_BUILD_RENDERING=ON`; this adds the pinned Vishwakarma dependency and the `DharaniNirmana::Rendering` target without changing core target dependencies. The option remains OFF by default.
 
 ## Configure and Build Using Presets
+
+### Rendering Debug
+
+```bash
+cmake --preset rendering-debug
+cmake --build --preset rendering-debug --parallel
+ctest --preset rendering-debug
+./build/rendering/dharaninirmana_terrain_viewer
+```
+
+This preset enables the optional adapter, rendering tests, and the sample viewer. It requires OpenGL/GLFW development dependencies and fetch access to the pinned Vishwakarma source unless `DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR` is supplied.
 
 ### Debug
 

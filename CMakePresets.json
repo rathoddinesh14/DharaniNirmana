@@ -35,6 +35,22 @@
         "DHARANINIRMANA_ENABLE_WARNINGS": "ON",
         "DHARANINIRMANA_WARNINGS_AS_ERRORS": "OFF"
       }
+    },
+    {
+      "name": "rendering-debug",
+      "displayName": "Debug with Vishwakarma Rendering",
+      "description": "Build the optional Vishwakarma adapter, its tests, and the terrain viewer.",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/rendering",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DHARANINIRMANA_BUILD_TESTS": "ON",
+        "DHARANINIRMANA_BUILD_RENDERING": "ON",
+        "DHARANINIRMANA_BUILD_RENDERING_EXAMPLE": "ON",
+        "DHARANINIRMANA_FETCH_ARYABHATTA": "ON",
+        "DHARANINIRMANA_ENABLE_WARNINGS": "ON",
+        "DHARANINIRMANA_WARNINGS_AS_ERRORS": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -45,6 +61,10 @@
     {
       "name": "release",
       "configurePreset": "release"
+    },
+    {
+      "name": "rendering-debug",
+      "configurePreset": "rendering-debug"
     }
   ],
   "testPresets": [
@@ -58,6 +78,13 @@
     {
       "name": "release",
       "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "rendering-debug",
+      "configurePreset": "rendering-debug",
       "output": {
         "outputOnFailure": true
       }

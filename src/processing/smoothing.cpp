@@ -16,8 +16,7 @@ core::Result<terrain::HeightField> failure(core::ErrorCode code, const char* mes
     return core::Result<terrain::HeightField>::failure(core::Error{code, message});
 }
 
-double stableMean(const std::vector<double>& values,
-                  std::size_t width, std::size_t depth,
+double stableMean(const std::vector<double>& values, std::size_t width, std::size_t depth,
                   std::size_t x, std::size_t z, std::size_t radius) {
     const std::size_t x0 = x > radius ? x - radius : 0;
     const std::size_t z0 = z > radius ? z - radius : 0;
@@ -30,7 +29,8 @@ double stableMean(const std::vector<double>& values,
             magnitude = std::max(magnitude, std::abs(values[j * width + i]));
         }
     }
-    if (magnitude == 0.0) return 0.0;
+    if (magnitude == 0.0)
+        return 0.0;
 
     long double scaledSum = 0.0L;
     std::size_t count = 0;
@@ -45,15 +45,15 @@ double stableMean(const std::vector<double>& values,
 }
 } // namespace
 
-core::Result<terrain::HeightField>
-smooth(const terrain::HeightField& input, const SmoothingParameters& parameters) {
+core::Result<terrain::HeightField> smooth(const terrain::HeightField& input,
+                                          const SmoothingParameters& parameters) {
     if (parameters.iterations == 0) {
         return failure(core::ErrorCode::InvalidArgument,
-            "Smoothing iterations must be at least one.");
+                       "Smoothing iterations must be at least one.");
     }
     if (parameters.radius > (std::numeric_limits<std::size_t>::max() - 1) / 2) {
         return failure(core::ErrorCode::InvalidArgument,
-            "Smoothing radius is too large to represent its neighborhood.");
+                       "Smoothing radius is too large to represent its neighborhood.");
     }
     try {
         std::vector<double> current(input.heights().begin(), input.heights().end());
@@ -66,21 +66,21 @@ smooth(const terrain::HeightField& input, const SmoothingParameters& parameters)
                     const double value = stableMean(current, width, depth, x, z, parameters.radius);
                     if (!std::isfinite(value)) {
                         return failure(core::ErrorCode::InvalidData,
-                            "Smoothing produced a non-finite elevation.");
+                                       "Smoothing produced a non-finite elevation.");
                     }
                     next[z * width + x] = value;
                 }
             }
             current.swap(next);
         }
-        return terrain::HeightField::create(width, depth, input.spacingX(),
-            input.spacingZ(), input.origin(), std::move(current));
+        return terrain::HeightField::create(width, depth, input.spacingX(), input.spacingZ(),
+                                            input.origin(), std::move(current));
     } catch (const std::bad_alloc&) {
         return failure(core::ErrorCode::ResourceExhausted,
-            "Smoothing could not allocate its working buffers.");
+                       "Smoothing could not allocate its working buffers.");
     } catch (const std::length_error&) {
         return failure(core::ErrorCode::ResourceExhausted,
-            "Smoothing working buffers exceed container limits.");
+                       "Smoothing working buffers exceed container limits.");
     }
 }
 } // namespace dharaninirmana::processing

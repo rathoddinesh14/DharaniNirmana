@@ -459,13 +459,13 @@ DharaniNirmana::Processing
 DharaniNirmana::Geometry
 ```
 
-The future optional integration target is:
+The optional rendering integration target is:
 
 ```text
 DharaniNirmana::Rendering
 ```
 
-It is reserved but not created in the current CPU-only implementation. The Rendering adapter will be added only after its integration can be implemented and tested against the supported Vishwakarma API.
+The optional Rendering target is implemented. It is built only when `DHARANINIRMANA_BUILD_RENDERING=ON`, consumes `DharaniNirmana::Geometry`, and links `Vishwakarma::Graphics`. The core targets do not depend on it.
 
 Rendering is controlled through:
 

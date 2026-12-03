@@ -1,0 +1,30 @@
+
+name: C++ Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    uses: rathoddinesh14/cpp-devkit/.github/workflows/cpp-quality.yml@main
+    with:
+      config_ref: v1.0.0
+      run_format: true
+      run_tidy: true
+      run_build_and_test: true
+      source_dir: .
+      build_dir: build-ci
+      build_type: Debug
+      clang_version: "17"
+      cmake_args: |
+        -DDHARANINIRMANA_BUILD_TESTS=ON
+        -DDHARANINIRMANA_BUILD_RENDERING=OFF
+        -DDHARANINIRMANA_FETCH_ARYABHATTA=ON
+        -DDHARANINIRMANA_ENABLE_WARNINGS=ON
+        -DDHARANINIRMANA_WARNINGS_AS_ERRORS=OFF

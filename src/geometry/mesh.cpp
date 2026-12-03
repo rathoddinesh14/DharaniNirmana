@@ -11,16 +11,14 @@
 namespace dharaninirmana::geometry {
 namespace {
 using Wide = long double;
-constexpr Wide angularTolerance =
-    static_cast<Wide>(64.0 * std::numeric_limits<double>::epsilon());
+constexpr Wide angularTolerance = static_cast<Wide>(64.0 * std::numeric_limits<double>::epsilon());
 
 bool finiteVector(const aryabhatta::math::DVec3& v) noexcept {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
 }
 
 core::Result<void> invalid(const char* message) {
-    return core::Result<void>::failure(
-        core::Error{core::ErrorCode::InvalidData, message});
+    return core::Result<void>::failure(core::Error{core::ErrorCode::InvalidData, message});
 }
 
 bool validTriangle(const Vertex& a, const Vertex& b, const Vertex& c) noexcept {
@@ -32,7 +30,8 @@ bool validTriangle(const Vertex& a, const Vertex& b, const Vertex& c) noexcept {
     const Wide e2z = static_cast<Wide>(c.position.z) - static_cast<Wide>(a.position.z);
     const Wide s1 = std::max({std::abs(e1x), std::abs(e1y), std::abs(e1z)});
     const Wide s2 = std::max({std::abs(e2x), std::abs(e2y), std::abs(e2z)});
-    if (s1 == 0.0L || s2 == 0.0L || !std::isfinite(s1) || !std::isfinite(s2)) return false;
+    if (s1 == 0.0L || s2 == 0.0L || !std::isfinite(s1) || !std::isfinite(s2))
+        return false;
     const Wide ax = e1x / s1, ay = e1y / s1, az = e1z / s1;
     const Wide bx = e2x / s2, by = e2y / s2, bz = e2z / s2;
     const Wide cx = ay * bz - az * by;
@@ -41,21 +40,23 @@ bool validTriangle(const Vertex& a, const Vertex& b, const Vertex& c) noexcept {
     const Wide crossLength = std::hypot(cx, cy, cz);
     const Wide lengthA = std::hypot(ax, ay, az);
     const Wide lengthB = std::hypot(bx, by, bz);
-    if (!std::isfinite(crossLength) || !std::isfinite(lengthA) ||
-        !std::isfinite(lengthB) || lengthA == 0.0L || lengthB == 0.0L) return false;
+    if (!std::isfinite(crossLength) || !std::isfinite(lengthA) || !std::isfinite(lengthB) ||
+        lengthA == 0.0L || lengthB == 0.0L)
+        return false;
     const Wide sine = crossLength / (lengthA * lengthB);
     return std::isfinite(sine) && sine > angularTolerance;
 }
 } // namespace
 
 core::Result<void> validate(const Mesh& mesh) {
-    if (mesh.vertexCount() == 0 || mesh.indexCount() == 0 ||
-        mesh.indexCount() % 3 != 0) {
+    if (mesh.vertexCount() == 0 || mesh.indexCount() == 0 || mesh.indexCount() % 3 != 0) {
         return invalid("Mesh must contain vertices and a triangle-aligned index buffer.");
     }
     for (const auto& vertex : mesh.vertices()) {
-        if (!finiteVector(vertex.position)) return invalid("Mesh contains a non-finite vertex position.");
-        if (!finiteVector(vertex.normal)) return invalid("Mesh contains a non-finite vertex normal.");
+        if (!finiteVector(vertex.position))
+            return invalid("Mesh contains a non-finite vertex position.");
+        if (!finiteVector(vertex.normal))
+            return invalid("Mesh contains a non-finite vertex normal.");
         const double length = std::hypot(vertex.normal.x, vertex.normal.y, vertex.normal.z);
         if (!std::isfinite(length) || length == 0.0 ||
             std::abs(length - 1.0) > 128.0 * std::numeric_limits<double>::epsilon()) {
@@ -76,11 +77,11 @@ core::Result<void> validate(const Mesh& mesh) {
     return core::Result<void>::success();
 }
 
-core::Result<Mesh> Mesh::create(
-    std::vector<Vertex> vertices, std::vector<std::uint32_t> indices) {
+core::Result<Mesh> Mesh::create(std::vector<Vertex> vertices, std::vector<std::uint32_t> indices) {
     Mesh candidate{std::move(vertices), std::move(indices)};
     auto check = validate(candidate);
-    if (!check) return core::Result<Mesh>::failure(check.error());
+    if (!check)
+        return core::Result<Mesh>::failure(check.error());
     return core::Result<Mesh>::success(std::move(candidate));
 }
 } // namespace dharaninirmana::geometry

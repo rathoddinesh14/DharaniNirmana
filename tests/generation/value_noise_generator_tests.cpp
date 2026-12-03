@@ -9,8 +9,12 @@
 namespace {
 int failures = 0;
 void check(bool condition, const char* message) {
-    if (!condition) { std::cerr << "[FAIL] " << message << '\n'; ++failures; }
-    else { std::cout << "[PASS] " << message << '\n'; }
+    if (!condition) {
+        std::cerr << "[FAIL] " << message << '\n';
+        ++failures;
+    } else {
+        std::cout << "[PASS] " << message << '\n';
+    }
 }
 using namespace dharaninirmana::generation;
 
@@ -26,7 +30,8 @@ void testConfiguration() {
 void testDeterministicGeneration() {
     auto generator = ValueNoiseGenerator::create({0.25, 8.0});
     check(static_cast<bool>(generator), "create generator for deterministic tests");
-    if (!generator) return;
+    if (!generator)
+        return;
     GenerationParameters request{12, 9, 1.0, 1.5, {10.0, -4.0}, 123456};
     auto first = generator.value().generate(request);
     auto second = generator.value().generate(request);
@@ -52,30 +57,43 @@ void testDeterministicGeneration() {
         for (std::size_t i = 0; i < first.value().sampleCount(); ++i)
             differs = differs || first.value().heights()[i] != otherSeed.value().heights()[i];
         check(differs, "different seeds change representative terrain samples");
-    } else check(false, "generate terrain with alternate seed");
+    } else
+        check(false, "generate terrain with alternate seed");
 }
 void testInvalidRequests() {
     auto generator = ValueNoiseGenerator::create({0.1, 1.0});
-    if (!generator) { check(false, "create generator for request validation"); return; }
+    if (!generator) {
+        check(false, "create generator for request validation");
+        return;
+    }
     GenerationParameters request{};
     request.width = 1;
     check(!generator.value().generate(request), "reject width below two");
     request.width = std::numeric_limits<std::size_t>::max();
     request.depth = 2;
     check(!generator.value().generate(request), "reject sample-count overflow");
-    request.width = 2; request.depth = 2; request.spacingX = 0.0;
+    request.width = 2;
+    request.depth = 2;
+    request.spacingX = 0.0;
     check(!generator.value().generate(request), "reject invalid spacing");
     request.spacingX = 1.0;
     request.origin.x = std::numeric_limits<double>::max();
     request.spacingX = std::numeric_limits<double>::max();
     check(!generator.value().generate(request), "reject non-finite spatial extent");
-    request.origin.x = 1e300; request.spacingX = 1.0;
+    request.origin.x = 1e300;
+    request.spacingX = 1.0;
     auto outOfRange = generator.value().generate(request);
     check(!outOfRange, "reject unsupported noise lattice coordinates");
 }
-}
+} // namespace
 int main() {
-    testConfiguration(); testDeterministicGeneration(); testInvalidRequests();
-    if (failures) { std::cerr << failures << " generation test(s) failed\n"; return EXIT_FAILURE; }
-    std::cout << "All Generation tests passed.\n"; return EXIT_SUCCESS;
+    testConfiguration();
+    testDeterministicGeneration();
+    testInvalidRequests();
+    if (failures) {
+        std::cerr << failures << " generation test(s) failed\n";
+        return EXIT_FAILURE;
+    }
+    std::cout << "All Generation tests passed.\n";
+    return EXIT_SUCCESS;
 }

@@ -3,9 +3,9 @@
 
 ## 1. Purpose
 
-This document defines the optional rendering integration between DharaniNirmana and Vishwakarma.
+This document specifies the implemented optional rendering integration between DharaniNirmana and Vishwakarma.
 
-The Rendering module demonstrates how applications can consume DharaniNirmana terrain and geometry APIs through an optional integration with Vishwakarma.
+The Rendering module consumes DharaniNirmana indexed geometry and submits triangles through Vishwakarma’s public device interface.
 
 It is not a mandatory part of the core terrain engine.
 
@@ -37,7 +37,7 @@ Namespace:
 dharaninirmana::rendering
 ```
 
-Initial public headers:
+Public headers:
 
 ```text
 include/dharaninirmana/rendering/
@@ -236,7 +236,7 @@ double -> float
 
 The conversion must reject values that cannot be represented as finite float values.
 
-The initial adapter uses a uniform color supplied through rendering parameters.
+The adapter uses a uniform color supplied through rendering parameters.
 
 Normals remain available in the DharaniNirmana mesh but are not submitted through the current seven-float interface.
 
@@ -276,7 +276,7 @@ Requirements:
 - The default color must be explicitly defined.
 - Color validation must happen before submission.
 
-The initial implementation should use a simple neutral terrain color.
+The default terrain color is `{0.45F, 0.55F, 0.35F, 1.0F}`.
 
 Material systems and textures are deferred.
 
@@ -420,7 +420,7 @@ Expected failures include:
 | Temporary allocation failure | ResourceExhausted |
 | Invalid rendering state | InvalidState |
 
-The exact behavior for device-level failures must follow Vishwakarma's documented contract.
+Vishwakarma device methods may throw. The adapter maps `std::bad_alloc` to `ResourceExhausted`, `std::length_error` to `UnsupportedOperation`, `std::logic_error` to `InvalidState`, and other standard or unknown exceptions to `InternalError`.
 
 The adapter must not silently discard failed submissions.
 
@@ -481,7 +481,7 @@ Integration tests may require a graphics-capable environment.
 
 Core engine tests must never require a graphics context.
 
-## 16. Initial Implementation Files
+## 16. Implemented Files
 
 The optional Rendering module should contain:
 
@@ -499,7 +499,7 @@ tests/rendering/
 └── mesh_renderer_tests.cpp
 ```
 
-A small example application should demonstrate the complete pipeline.
+The optional `dharaninirmana_terrain_viewer` example demonstrates HeightField creation, mesh construction, window/device creation, frame ownership, and adapter submission. Build it with `DHARANINIRMANA_BUILD_RENDERING_EXAMPLE=ON`.
 
 ## 17. Current Limitations
 
@@ -536,21 +536,19 @@ Potential future rendering capabilities include:
 
 These are outside the initial integration scope.
 
-## 19. Design Decisions Deferred
+## 19. Implementation Decisions
 
-The following details will be finalized during implementation:
+- Mesh conversion is an internal helper under `src/rendering`; it is not part of the public API.
+- Each synchronous render call owns a temporary expanded vertex vector. Persistent buffer reuse is deferred until Vishwakarma exposes resource APIs.
+- `MeshRenderer` accepts a non-owning `IDevice&` and never controls frame begin/end.
+- Device exceptions are translated to `Result<void>` using the documented error mapping.
+- Conversion tests and renderer tests use CPU-only fixtures and a recording device; the optional viewer is the manual graphics smoke test.
 
-- Exact conversion helper API.
-- Device error translation.
-- Temporary buffer reuse.
-- Rendering test strategy.
-- Example application structure.
-
-The optional integration must preserve the graphics-independent core engine boundary.
+The optional integration preserves the graphics-independent core engine boundary.
 
 ## 20. Completion Criteria
 
-The Rendering integration API is ready for implementation when:
+The Rendering integration is complete when:
 
 - Its optional status is explicit.
 - Vishwakarma integration is documented.
