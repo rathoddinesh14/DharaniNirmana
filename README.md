@@ -150,6 +150,15 @@ ctest --preset rendering-debug
 ./build/rendering/dharaninirmana_terrain_viewer
 ```
 
+The rendering build also includes generator-specific viewers:
+`dharaninirmana_diamond_square_viewer`,
+`dharaninirmana_fault_formation_viewer`, and
+`dharaninirmana_heightmap_viewer`.
+The current Vishwakarma OpenGL backend consumes clip-space positions without
+camera or view/projection transforms. These examples therefore use a
+CPU-side isometric-like projection to fit terrain into the visible clip-space
+range; it is a viewer workaround, not a general camera system.
+
 For an existing local Vishwakarma checkout, set
 `DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to avoid fetching it.
 
@@ -248,12 +257,14 @@ const terrain::HeightField& field = result.value();
   swapping. The renderer owns neither device nor mesh.
 - The adapter translates allocation, size-limit, invalid-state, and device
   exceptions into `Result<void>` errors.
-- Current Vishwakarma draws clip-space positions directly; camera transforms,
-  normals, shaders, indexed drawing, and GPU caching are outside this integration.
+- Current Vishwakarma draws clip-space positions directly and does not apply
+  camera transforms. The generator viewers project meshes on the CPU to make
+  their world-scale terrain visible; this is a demo workaround. Normals,
+  shaders, indexed drawing, and GPU caching are outside this integration.
 
 ## Tests
 
-CTest contains six headless suites, plus two adapter suites when rendering is
+CTest contains ten headless suites, plus three adapter suites when rendering is
 enabled:
 
 | Suite | Coverage |
@@ -262,10 +273,15 @@ enabled:
 | `DharaniNirmana.Terrain` | HeightField validation, access, mapping, ownership |
 | `DharaniNirmana.Generation` | Value-noise configuration, request validation, determinism, numeric limits |
 | `DharaniNirmana.TerrainGenerators` | Heightmap, Diamond-Square, and fault-formation behavior |
+| `DharaniNirmana.diamond_square_generator_tests` | Diamond-Square parameters, dimensions, determinism, and metadata |
+| `DharaniNirmana.fault_formation_generator_tests` | Fault Formation parameters, rectangular grids, and determinism |
+| `DharaniNirmana.heightmap_generator_tests` | Heightmap validation, transforms, row-major samples, and metadata |
+| `DharaniNirmana.terrain_generator_contract_tests` | Common generator interface, polymorphic generation, and names |
 | `DharaniNirmana.Processing` | Smoothing, normalization, metadata, immutability, extreme values |
 | `DharaniNirmana.Geometry` | Topology, winding, normals, validation, degeneracy |
 | `DharaniNirmana.Rendering.MeshConversion` | Indexed expansion, ordering, color, float range, source immutability |
 | `DharaniNirmana.Rendering.MeshRenderer` | Device submission, validation before submission, exception translation |
+| `DharaniNirmana.Rendering.TerrainViewerProjection` | Clip-space bounds, mesh validity, and topology preservation |
 
 ## Design Documentation
 

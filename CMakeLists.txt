@@ -125,6 +125,21 @@ if(DHARANINIRMANA_BUILD_RENDERING)
         target_link_libraries(dharaninirmana_terrain_viewer PRIVATE
             DharaniNirmana::Rendering)
         dharaninirmana_configure_compiled_target(dharaninirmana_terrain_viewer)
+
+        foreach(example IN ITEMS
+                diamond_square_viewer
+                fault_formation_viewer
+                heightmap_viewer)
+            add_executable(dharaninirmana_${example}
+                examples/rendering/${example}.cpp)
+            target_link_libraries(dharaninirmana_${example}
+                PRIVATE DharaniNirmana::Rendering
+                        DharaniNirmana::Generation)
+            target_include_directories(dharaninirmana_${example}
+                PRIVATE ${PROJECT_SOURCE_DIR}/examples/rendering)
+            dharaninirmana_configure_compiled_target(
+                dharaninirmana_${example})
+        endforeach()
     endif()
 elseif(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE)
     message(FATAL_ERROR "DHARANINIRMANA_BUILD_RENDERING_EXAMPLE requires DHARANINIRMANA_BUILD_RENDERING=ON")

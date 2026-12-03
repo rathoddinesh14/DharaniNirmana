@@ -12,3 +12,14 @@ target_link_libraries(dharaninirmana_mesh_renderer_tests PRIVATE
     DharaniNirmana::Rendering)
 dharaninirmana_configure_compiled_target(dharaninirmana_mesh_renderer_tests)
 add_test(NAME DharaniNirmana.Rendering.MeshRenderer COMMAND dharaninirmana_mesh_renderer_tests)
+
+add_executable(dharaninirmana_terrain_viewer_projection_tests
+    terrain_viewer_projection_tests.cpp)
+target_link_libraries(dharaninirmana_terrain_viewer_projection_tests PRIVATE
+    DharaniNirmana::Rendering)
+target_include_directories(dharaninirmana_terrain_viewer_projection_tests PRIVATE
+    ${PROJECT_SOURCE_DIR}/examples/rendering)
+dharaninirmana_configure_compiled_target(
+    dharaninirmana_terrain_viewer_projection_tests)
+add_test(NAME DharaniNirmana.Rendering.TerrainViewerProjection
+    COMMAND dharaninirmana_terrain_viewer_projection_tests)

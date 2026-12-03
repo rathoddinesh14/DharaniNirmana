@@ -15,3 +15,19 @@ dharaninirmana_configure_compiled_target(
 add_test(NAME DharaniNirmana.TerrainGenerators
     COMMAND dharaninirmana_terrain_generator_tests
 )
+
+set(DHARANINIRMANA_GENERATOR_TESTS
+    diamond_square_generator_tests
+    fault_formation_generator_tests
+    heightmap_generator_tests
+    terrain_generator_contract_tests
+)
+
+foreach(test_target IN LISTS DHARANINIRMANA_GENERATOR_TESTS)
+    add_executable(${test_target} ${test_target}.cpp)
+    target_link_libraries(${test_target}
+        PRIVATE DharaniNirmana::Generation
+    )
+    dharaninirmana_configure_compiled_target(${test_target})
+    add_test(NAME DharaniNirmana.${test_target} COMMAND ${test_target})
+endforeach()
