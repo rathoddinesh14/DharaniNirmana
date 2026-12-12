@@ -1,5 +1,4 @@
 #include <cmath>
-#include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <utility>
@@ -20,61 +19,50 @@ void check(bool condition, const char* message) {
     }
 }
 
-dharaninirmana::geometry::Mesh makeMesh() {
+void testElevationColourStream() {
     using aryabhatta::math::DVec3;
     using dharaninirmana::geometry::Mesh;
     using dharaninirmana::geometry::Vertex;
 
     std::vector<Vertex> vertices{
-        {DVec3{-100.0, 0.0, -100.0}, DVec3{0.0, 1.0, 0.0}},
-        {DVec3{100.0, 10.0, -100.0}, DVec3{0.0, 1.0, 0.0}},
-        {DVec3{-100.0, 5.0, 100.0}, DVec3{0.0, 1.0, 0.0}},
-        {DVec3{100.0, 0.0, 100.0}, DVec3{0.0, 1.0, 0.0}},
+        {DVec3{0.0, 0.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
+        {DVec3{1.0, 5.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
+        {DVec3{0.0, 10.0, 1.0}, DVec3{0.0, 1.0, 0.0}}
     };
-    auto mesh = Mesh::create(std::move(vertices), {0, 2, 1, 1, 2, 3});
+    auto mesh = Mesh::create(std::move(vertices), {0, 1, 2});
+    check(static_cast<bool>(mesh), "create a valid indexed terrain triangle");
     if (!mesh) {
-        std::abort();
-    }
-    return std::move(mesh).value();
-}
-
-void testProjectionFitsClipSpaceAndPreservesTopology() {
-    const auto source = makeMesh();
-    const auto sourceIndices =
-        std::vector<std::uint32_t>(source.indices().begin(), source.indices().end());
-    const auto projected = terrain_viewer::makeClipSpaceMesh(source);
-    check(static_cast<bool>(projected), "project valid terrain mesh");
-    if (!projected) {
         return;
     }
 
-    const auto& mesh = projected.value();
-    const auto validation = dharaninirmana::geometry::validate(mesh);
-    check(static_cast<bool>(validation), "projected mesh remains valid");
-    check(mesh.vertexCount() == source.vertexCount() &&
-              std::vector<std::uint32_t>(mesh.indices().begin(), mesh.indices().end()) ==
-                  sourceIndices,
-          "projection preserves mesh topology");
-
-    bool fitsClipSpace = true;
-    for (const auto& vertex : mesh.vertices()) {
-        fitsClipSpace = fitsClipSpace &&
-                        std::isfinite(vertex.position.x) &&
-                        std::isfinite(vertex.position.y) &&
-                        std::abs(vertex.position.x) <= 0.88 &&
-                        std::abs(vertex.position.y) <= 0.88 &&
-                        vertex.position.z == 0.0;
+    const auto stream = terrain_viewer::makeTerrainVertexStream(mesh.value());
+    check(stream.size() == 21U, "expand one indexed triangle to three xyz+rgba vertices");
+    if (stream.size() != 21U) {
+        return;
     }
-    check(fitsClipSpace, "projected positions fit the visible clip-space footprint");
+
+    const bool positionsPreserved = stream[0] == 0.0F && stream[7] == 1.0F &&
+                                    stream[14] == 0.0F && stream[16] == 1.0F;
+    check(positionsPreserved, "preserve world-space vertex positions");
+
+    const bool coloursDiffer = stream[3] != stream[10] || stream[4] != stream[11] ||
+                               stream[5] != stream[12];
+    check(coloursDiffer, "assign different colours to different elevations");
+
+    bool finiteAndNormalized = true;
+    for (const float component : stream) {
+        finiteAndNormalized = finiteAndNormalized && std::isfinite(component);
+    }
+    check(finiteAndNormalized, "produce finite position and colour components");
 }
-}  // namespace
+} // namespace
 
 int main() {
-    testProjectionFitsClipSpaceAndPreservesTopology();
+    testElevationColourStream();
     if (failures != 0) {
-        std::cerr << failures << " terrain viewer projection test(s) failed\n";
+        std::cerr << failures << " terrain viewer test(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "All terrain viewer projection tests passed.\n";
+    std::cout << "All terrain viewer tests passed.\n";
     return EXIT_SUCCESS;
 }

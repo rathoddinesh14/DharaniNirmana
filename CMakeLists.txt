@@ -61,7 +61,7 @@ if(DHARANINIRMANA_BUILD_RENDERING)
     else()
         FetchContent_Declare(vishwakarma
             GIT_REPOSITORY https://github.com/rathoddinesh14/vishwakarma.git
-            GIT_TAG 138ead3f01ad3c8da95a3d02fe380357440e4606
+            GIT_TAG 7c80f3619c282873d9ab1eaacfe4dc4ea24f399d
             GIT_SHALLOW FALSE)
         FetchContent_MakeAvailable(vishwakarma)
     endif()
