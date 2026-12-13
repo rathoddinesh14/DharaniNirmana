@@ -30,6 +30,7 @@ The build system provides:
 | DHARANINIRMANA_BUILD_TESTS | ON | Build unit tests |
 | DHARANINIRMANA_BUILD_RENDERING | OFF | Enable rendering integration |
 | DHARANINIRMANA_BUILD_RENDERING_EXAMPLE | OFF | Build the terrain viewer sample (requires rendering) |
+| DHARANINIRMANA_BUILD_TERRAIN_EDITOR | OFF | Build the optional Raven editor (Linux/X11; requires rendering and Vishwakarma native-window support) |
 | DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR | Empty | Use an existing Vishwakarma checkout instead of fetching the pinned revision |
 | DHARANINIRMANA_FETCH_ARYABHATTA | ON | Fetch Aryabhatta if not installed |
 | DHARANINIRMANA_ENABLE_WARNINGS | ON | Enable recommended compiler warnings |

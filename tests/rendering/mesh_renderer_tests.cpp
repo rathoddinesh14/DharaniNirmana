@@ -29,8 +29,31 @@ public:
     }
     void resize(int, int) override {}
     void beginFrame(const vishwakarma::graphics::Color&) override { ++beginFrameCalls; }
+    void setViewProjectionMatrix(const aryabhatta::math::Mat4&) override {}
+    void setDepthState(const vishwakarma::graphics::DepthState&) override {}
+    std::unique_ptr<vishwakarma::graphics::IShaderProgram>
+    createShaderProgram(const std::vector<vishwakarma::graphics::ShaderSource>&) override {
+        return nullptr;
+    }
+    std::unique_ptr<vishwakarma::graphics::IUniformBuffer>
+    createUniformBuffer(std::size_t, vishwakarma::graphics::UniformBufferUsage,
+                        const void*) override {
+        return nullptr;
+    }
+    std::unique_ptr<vishwakarma::graphics::ITexture2D>
+    createTexture2D(int, int, const std::uint8_t*,
+                    vishwakarma::graphics::TextureFilter,
+                    vishwakarma::graphics::TextureFilter,
+                    vishwakarma::graphics::TextureWrap,
+                    vishwakarma::graphics::TextureWrap) override {
+        return nullptr;
+    }
     void drawPoints(const float*, std::size_t) override {}
+    void drawPoints(const float*, std::size_t,
+                    const vishwakarma::graphics::IShaderProgram&) override {}
     void drawLines(const float*, std::size_t) override {}
+    void drawLines(const float*, std::size_t,
+                   const vishwakarma::graphics::IShaderProgram&) override {}
     void drawTriangles(const float* data, std::size_t count) override {
         ++drawCalls;
         submitted.assign(data, data + count * 7U);
@@ -42,6 +65,10 @@ public:
             throw std::bad_alloc{};
         if (failureMode == 4)
             throw std::length_error("simulated draw size limit");
+    }
+    void drawTriangles(const float* data, std::size_t count,
+                       const vishwakarma::graphics::IShaderProgram&) override {
+        drawTriangles(data, count);
     }
     void endFrame() override { ++endFrameCalls; }
     std::string_view name() const noexcept override { return "RecordingDevice"; }
