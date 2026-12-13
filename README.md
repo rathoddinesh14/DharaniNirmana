@@ -137,7 +137,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 Aryabhatta is pinned to `04408d3f001c037364f98807a2dca097b693c012`;
-Vishwakarma is pinned to `138ead3f01ad3c8da95a3d02fe380357440e4606`.
+Vishwakarma is pinned to `3614384d1d7594392798eb384ccc12c56922f0ac`.
 Rendering is disabled by default and is not required for the core engine.
 
 To build the optional adapter (requires OpenGL development files and
@@ -159,8 +159,31 @@ camera or view/projection transforms. These examples therefore use a
 CPU-side isometric-like projection to fit terrain into the visible clip-space
 range; it is a viewer workaround, not a general camera system.
 
+### Raven Terrain Editor (Linux/X11)
+
+The optional dockable Raven editor embeds Vishwakarma's OpenGL viewport into
+Raven's native X11 child window using Vishwakarma's native-window API. The
+pinned Vishwakarma revision includes the X11 embedding support; no local
+Vishwakarma patch is needed. Raven's Vulkan/X11 development dependencies are
+required:
+
+```bash
+cmake -S . -B build/editor \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DDHARANINIRMANA_BUILD_RENDERING=ON \
+  -DDHARANINIRMANA_BUILD_TERRAIN_EDITOR=ON \
+  -DDHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma
+cmake --build build/editor --target dharaninirmana_terrain_editor --parallel
+```
+
+See [tools/terrain_editor/INTEGRATION_NOTES.md](tools/terrain_editor/INTEGRATION_NOTES.md)
+for dependency and platform limitations. The editor remains disabled by
+default and does not change the headless/core build.
+
 For an existing local Vishwakarma checkout, set
-`DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to avoid fetching it.
+`DHARANINIRMANA_VISHWAKARMA_SOURCE_DIR=/path/to/vishwakarma` to use that
+checkout instead of the pinned revision. It must include the native-window
+embedding API.
 
 ## Public Targets
 

@@ -61,7 +61,7 @@ if(DHARANINIRMANA_BUILD_RENDERING)
     else()
         FetchContent_Declare(vishwakarma
             GIT_REPOSITORY https://github.com/rathoddinesh14/vishwakarma.git
-            GIT_TAG 7c80f3619c282873d9ab1eaacfe4dc4ea24f399d
+            GIT_TAG 3614384d1d7594392798eb384ccc12c56922f0ac
             GIT_SHALLOW FALSE)
         FetchContent_MakeAvailable(vishwakarma)
     endif()
@@ -144,6 +144,8 @@ if(DHARANINIRMANA_BUILD_RENDERING)
 elseif(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE)
     message(FATAL_ERROR "DHARANINIRMANA_BUILD_RENDERING_EXAMPLE requires DHARANINIRMANA_BUILD_RENDERING=ON")
 endif()
+
+include(${PROJECT_SOURCE_DIR}/tools/terrain_editor/CMakeLists.integration.txt)
 
 if(DHARANINIRMANA_BUILD_TESTS)
     include(CTest)
