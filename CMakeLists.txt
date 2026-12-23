@@ -61,7 +61,7 @@ if(DHARANINIRMANA_BUILD_RENDERING)
     else()
         FetchContent_Declare(vishwakarma
             GIT_REPOSITORY https://github.com/rathoddinesh14/vishwakarma.git
-            GIT_TAG 138ead3f01ad3c8da95a3d02fe380357440e4606
+            GIT_TAG 3614384d1d7594392798eb384ccc12c56922f0ac
             GIT_SHALLOW FALSE)
         FetchContent_MakeAvailable(vishwakarma)
     endif()
@@ -101,7 +101,12 @@ dharaninirmana_add_compiled_module(Terrain
     SOURCES src/terrain/height_field.cpp
     PUBLIC_DEPENDENCIES DharaniNirmana::Core)
 dharaninirmana_add_compiled_module(Generation
-    SOURCES src/generation/value_noise_generator.cpp
+    SOURCES
+        src/generation/value_noise_generator.cpp
+        src/generation/fractal_generator.cpp
+        src/generation/heightmap_generator.cpp
+        src/generation/diamond_square_generator.cpp
+        src/generation/fault_formation_generator.cpp
     PUBLIC_DEPENDENCIES DharaniNirmana::Core DharaniNirmana::Terrain)
 dharaninirmana_add_compiled_module(Processing
     SOURCES src/processing/smoothing.cpp src/processing/normalize.cpp
@@ -120,10 +125,27 @@ if(DHARANINIRMANA_BUILD_RENDERING)
         target_link_libraries(dharaninirmana_terrain_viewer PRIVATE
             DharaniNirmana::Rendering)
         dharaninirmana_configure_compiled_target(dharaninirmana_terrain_viewer)
+
+        foreach(example IN ITEMS
+                diamond_square_viewer
+                fault_formation_viewer
+                heightmap_viewer)
+            add_executable(dharaninirmana_${example}
+                examples/rendering/${example}.cpp)
+            target_link_libraries(dharaninirmana_${example}
+                PRIVATE DharaniNirmana::Rendering
+                        DharaniNirmana::Generation)
+            target_include_directories(dharaninirmana_${example}
+                PRIVATE ${PROJECT_SOURCE_DIR}/examples/rendering)
+            dharaninirmana_configure_compiled_target(
+                dharaninirmana_${example})
+        endforeach()
     endif()
 elseif(DHARANINIRMANA_BUILD_RENDERING_EXAMPLE)
     message(FATAL_ERROR "DHARANINIRMANA_BUILD_RENDERING_EXAMPLE requires DHARANINIRMANA_BUILD_RENDERING=ON")
 endif()
+
+include(${PROJECT_SOURCE_DIR}/tools/terrain_editor/CMakeLists.integration.txt)
 
 if(DHARANINIRMANA_BUILD_TESTS)
     include(CTest)

@@ -1,57 +1,31 @@
-#include <exception>
+#include <cmath>
+#include <cstddef>
 #include <iostream>
-#include <memory>
-#include <vishwakarma/graphics/DeviceFactory.hpp>
-#include <vishwakarma/graphics/Types.hpp>
-#include <vishwakarma/platform/Window.hpp>
+#include <vector>
 
-#include "dharaninirmana/geometry/mesh_builder.hpp"
-#include "dharaninirmana/rendering/mesh_renderer.hpp"
 #include "dharaninirmana/terrain/height_field.hpp"
+#include "terrain_viewer_support.hpp"
 
 int main() {
     using namespace dharaninirmana;
 
-    auto field = terrain::HeightField::create(3, 3, 0.8, 0.8, terrain::TerrainOrigin{-0.8, -0.8},
-                                              {0.0, 0.15, 0.0, 0.15, 0.45, 0.15, 0.0, 0.15, 0.0});
-    if (!field) {
-        std::cerr << field.error().message() << '\n';
-        return 1;
-    }
-    auto mesh = geometry::MeshBuilder::build(field.value());
-    if (!mesh) {
-        std::cerr << mesh.error().message() << '\n';
-        return 1;
-    }
-
-    try {
-        vishwakarma::platform::Window window({.width = 960,
-                                              .height = 640,
-                                              .title = "DharaniNirmana Terrain",
-                                              .resizable = true,
-                                              .debugContext = false});
-        auto device =
-            vishwakarma::graphics::createDevice(vishwakarma::graphics::Backend::OpenGL, window);
-        window.setResizeCallback([&device](int width, int height) {
-            if (device)
-                device->resize(width, height);
-        });
-
-        rendering::MeshRenderer renderer;
-        while (!window.shouldClose()) {
-            window.pollEvents();
-            device->beginFrame(vishwakarma::graphics::Color{0.08F, 0.10F, 0.14F, 1.0F});
-            auto submitted = renderer.render(*device, mesh.value());
-            if (!submitted) {
-                std::cerr << submitted.error().message() << '\n';
-                return 1;
+    auto field =
+        terrain::HeightField::create(65, 65, 1.0, 1.0, terrain::TerrainOrigin{-32.0, -32.0}, [] {
+            std::vector<double> heights(65U * 65U);
+            for (std::size_t z = 0; z < 65U; ++z) {
+                for (std::size_t x = 0; x < 65U; ++x) {
+                    const double dx = (static_cast<double>(x) - 32.0) / 32.0;
+                    const double dz = (static_cast<double>(z) - 32.0) / 32.0;
+                    const double radius = dx * dx + dz * dz;
+                    heights[z * 65U + x] = 8.0 * std::exp(-5.0 * radius) +
+                                           1.2 * std::sin(8.0 * dx) * std::cos(7.0 * dz);
+                }
             }
-            device->endFrame();
-            window.swapBuffers();
-        }
-    } catch (const std::exception& error) {
-        std::cerr << "Rendering example failed: " << error.what() << '\n';
+            return heights;
+        }());
+    if (!field) {
+        std::cerr << "HeightField creation failed: " << field.error().message() << '\n';
         return 1;
     }
-    return 0;
+    return terrain_viewer::run(field.value(), "DharaniNirmana - 3D Terrain Viewer");
 }
