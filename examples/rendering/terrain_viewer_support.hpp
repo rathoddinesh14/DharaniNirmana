@@ -1,5 +1,6 @@
 #pragma once
 
+#include <GLFW/glfw3.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -11,9 +12,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#include <GLFW/glfw3.h>
-
 #include <vishwakarma/camera/controller/OrbitController.hpp>
 #include <vishwakarma/camera/core/Camera.hpp>
 #include <vishwakarma/camera/projection/PerspectiveProjection.hpp>
@@ -28,8 +26,7 @@
 
 namespace terrain_viewer {
 
-inline std::array<float, 4> elevationColor(double height, double minimum,
-                                          double maximum) {
+inline std::array<float, 4> elevationColor(double height, double minimum, double maximum) {
     const double range = maximum - minimum;
     const float t = range > std::numeric_limits<double>::epsilon()
                         ? static_cast<float>(std::clamp((height - minimum) / range, 0.0, 1.0))
@@ -37,20 +34,18 @@ inline std::array<float, 4> elevationColor(double height, double minimum,
 
     // Lowlands -> grass -> rock -> snow. Piecewise interpolation keeps the
     // elevation bands continuous while making relief easy to read.
-    constexpr std::array<std::array<float, 4>, 4> stops{{
-        {{0.08F, 0.24F, 0.12F, 1.0F}},
-        {{0.24F, 0.48F, 0.18F, 1.0F}},
-        {{0.48F, 0.39F, 0.27F, 1.0F}},
-        {{0.92F, 0.94F, 0.96F, 1.0F}}
-    }};
+    constexpr std::array<std::array<float, 4>, 4> stops{{{{0.08F, 0.24F, 0.12F, 1.0F}},
+                                                         {{0.24F, 0.48F, 0.18F, 1.0F}},
+                                                         {{0.48F, 0.39F, 0.27F, 1.0F}},
+                                                         {{0.92F, 0.94F, 0.96F, 1.0F}}}};
 
     const float scaled = t * 3.0F;
     const auto segment = std::min(static_cast<std::size_t>(scaled), stops.size() - 2U);
     const float local = std::clamp(scaled - static_cast<float>(segment), 0.0F, 1.0F);
     std::array<float, 4> result{};
     for (std::size_t channel = 0; channel < result.size(); ++channel) {
-        result[channel] = stops[segment][channel] * (1.0F - local) +
-                          stops[segment + 1U][channel] * local;
+        result[channel] =
+            stops[segment][channel] * (1.0F - local) + stops[segment + 1U][channel] * local;
     }
     return result;
 }
@@ -99,8 +94,7 @@ inline std::vector<float> makeTerrainVertexStream(const dharaninirmana::geometry
     return stream;
 }
 
-inline int run(const dharaninirmana::terrain::HeightField& field,
-               const std::string& title) {
+inline int run(const dharaninirmana::terrain::HeightField& field, const std::string& title) {
     using namespace dharaninirmana;
     using Vec3 = vishwakarma::camera::Camera::Vec3;
 
@@ -132,26 +126,22 @@ inline int run(const dharaninirmana::terrain::HeightField& field,
         maximum.z = std::max(maximum.z, static_cast<float>(vertex.position.z));
     }
 
-    const Vec3 target{(minimum.x + maximum.x) * 0.5F,
-                      (minimum.y + maximum.y) * 0.5F,
+    const Vec3 target{(minimum.x + maximum.x) * 0.5F, (minimum.y + maximum.y) * 0.5F,
                       (minimum.z + maximum.z) * 0.5F};
-    const float extent = std::max({maximum.x - minimum.x,
-                                   maximum.y - minimum.y,
-                                   maximum.z - minimum.z, 1.0F});
+    const float extent =
+        std::max({maximum.x - minimum.x, maximum.y - minimum.y, maximum.z - minimum.z, 1.0F});
     const float initialDistance = extent * 1.75F;
     constexpr float pi = 3.14159265358979323846F;
 
     try {
-        vishwakarma::platform::Window window({
-            .width = 1280,
-            .height = 800,
-            .title = title,
-            .resizable = true,
-            .debugContext = false,
-            .depthBits = 24
-        });
-        auto device = vishwakarma::graphics::createDevice(
-            vishwakarma::graphics::Backend::OpenGL, window);
+        vishwakarma::platform::Window window({.width = 1280,
+                                              .height = 800,
+                                              .title = title,
+                                              .resizable = true,
+                                              .debugContext = false,
+                                              .depthBits = 24});
+        auto device =
+            vishwakarma::graphics::createDevice(vishwakarma::graphics::Backend::OpenGL, window);
 
         vishwakarma::camera::Camera camera;
         vishwakarma::camera::OrbitController orbit{target, initialDistance};
@@ -162,9 +152,7 @@ inline int run(const dharaninirmana::terrain::HeightField& field,
         vishwakarma::camera::PerspectiveProjection projection{
             60.0F * pi / 180.0F,
             static_cast<float>(window.width()) / static_cast<float>(std::max(window.height(), 1)),
-            std::max(0.01F, extent * 0.001F),
-            extent * 50.0F
-        };
+            std::max(0.01F, extent * 0.001F), extent * 50.0F};
 
         vishwakarma::graphics::DepthState depthState;
         depthState.testEnabled = true;
@@ -175,8 +163,7 @@ inline int run(const dharaninirmana::terrain::HeightField& field,
         window.setResizeCallback([&](int width, int height) {
             device->resize(width, height);
             if (width > 0 && height > 0) {
-                projection.set_aspect_ratio(static_cast<float>(width) /
-                                            static_cast<float>(height));
+                projection.set_aspect_ratio(static_cast<float>(width) / static_cast<float>(height));
             }
         });
 
@@ -194,7 +181,8 @@ inline int run(const dharaninirmana::terrain::HeightField& field,
         double previousY = 0.0;
         bool haveCursor = false;
 
-        std::cout << "Controls: left-drag = orbit | right-drag = pan | wheel = zoom | R = reset | Esc = quit\n";
+        std::cout << "Controls: left-drag = orbit | right-drag = pan | wheel = zoom | R = reset | "
+                     "Esc = quit\n";
         while (!window.shouldClose()) {
             window.pollEvents();
             if (glfwGetKey(nativeWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
@@ -216,8 +204,10 @@ inline int run(const dharaninirmana::terrain::HeightField& field,
             previousY = cursorY;
             haveCursor = true;
 
-            const bool leftDown = glfwGetMouseButton(nativeWindow, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-            const bool rightDown = glfwGetMouseButton(nativeWindow, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
+            const bool leftDown =
+                glfwGetMouseButton(nativeWindow, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+            const bool rightDown =
+                glfwGetMouseButton(nativeWindow, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
             if (leftDown) {
                 orbit.orbit(static_cast<float>(-deltaX * 0.006),
                             static_cast<float>(-deltaY * 0.006));

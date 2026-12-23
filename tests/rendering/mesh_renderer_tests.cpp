@@ -41,10 +41,8 @@ public:
         return nullptr;
     }
     std::unique_ptr<vishwakarma::graphics::ITexture2D>
-    createTexture2D(int, int, const std::uint8_t*,
-                    vishwakarma::graphics::TextureFilter,
-                    vishwakarma::graphics::TextureFilter,
-                    vishwakarma::graphics::TextureWrap,
+    createTexture2D(int, int, const std::uint8_t*, vishwakarma::graphics::TextureFilter,
+                    vishwakarma::graphics::TextureFilter, vishwakarma::graphics::TextureWrap,
                     vishwakarma::graphics::TextureWrap) override {
         return nullptr;
     }

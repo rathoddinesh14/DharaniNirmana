@@ -24,11 +24,9 @@ void testElevationColourStream() {
     using dharaninirmana::geometry::Mesh;
     using dharaninirmana::geometry::Vertex;
 
-    std::vector<Vertex> vertices{
-        {DVec3{0.0, 0.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
-        {DVec3{1.0, 5.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
-        {DVec3{0.0, 10.0, 1.0}, DVec3{0.0, 1.0, 0.0}}
-    };
+    std::vector<Vertex> vertices{{DVec3{0.0, 0.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
+                                 {DVec3{1.0, 5.0, 0.0}, DVec3{0.0, 1.0, 0.0}},
+                                 {DVec3{0.0, 10.0, 1.0}, DVec3{0.0, 1.0, 0.0}}};
     auto mesh = Mesh::create(std::move(vertices), {0, 1, 2});
     check(static_cast<bool>(mesh), "create a valid indexed terrain triangle");
     if (!mesh) {
@@ -41,12 +39,12 @@ void testElevationColourStream() {
         return;
     }
 
-    const bool positionsPreserved = stream[0] == 0.0F && stream[7] == 1.0F &&
-                                    stream[14] == 0.0F && stream[16] == 1.0F;
+    const bool positionsPreserved =
+        stream[0] == 0.0F && stream[7] == 1.0F && stream[14] == 0.0F && stream[16] == 1.0F;
     check(positionsPreserved, "preserve world-space vertex positions");
 
-    const bool coloursDiffer = stream[3] != stream[10] || stream[4] != stream[11] ||
-                               stream[5] != stream[12];
+    const bool coloursDiffer =
+        stream[3] != stream[10] || stream[4] != stream[11] || stream[5] != stream[12];
     check(coloursDiffer, "assign different colours to different elevations");
 
     bool finiteAndNormalized = true;

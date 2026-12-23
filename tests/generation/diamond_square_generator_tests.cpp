@@ -2,9 +2,9 @@
 #include <iostream>
 #include <limits>
 #include <type_traits>
+
 #include "dharaninirmana/generation/diamond_square_generator.hpp"
 #include "dharaninirmana/generation/fractal_generator.hpp"
-
 #include "support/generation_test_utils.hpp"
 
 using namespace dharaninirmana_test;
@@ -22,20 +22,14 @@ void testDiamondSquare() {
           "Diamond-Square accepts maximum roughness");
     check(static_cast<bool>(Generator::create({0.5, 0.0})),
           "Diamond-Square accepts zero displacement");
-    check(!Generator::create({-0.01, 1.0}),
-          "Diamond-Square rejects negative roughness");
-    check(!Generator::create({1.01, 1.0}),
-          "Diamond-Square rejects roughness above one");
-    check(!Generator::create(
-              {std::numeric_limits<double>::quiet_NaN(), 1.0}),
+    check(!Generator::create({-0.01, 1.0}), "Diamond-Square rejects negative roughness");
+    check(!Generator::create({1.01, 1.0}), "Diamond-Square rejects roughness above one");
+    check(!Generator::create({std::numeric_limits<double>::quiet_NaN(), 1.0}),
           "Diamond-Square rejects NaN roughness");
-    check(!Generator::create(
-              {std::numeric_limits<double>::infinity(), 1.0}),
+    check(!Generator::create({std::numeric_limits<double>::infinity(), 1.0}),
           "Diamond-Square rejects infinite roughness");
-    check(!Generator::create({0.5, -1.0}),
-          "Diamond-Square rejects negative displacement");
-    check(!Generator::create(
-              {0.5, std::numeric_limits<double>::infinity()}),
+    check(!Generator::create({0.5, -1.0}), "Diamond-Square rejects negative displacement");
+    check(!Generator::create({0.5, std::numeric_limits<double>::infinity()}),
           "Diamond-Square rejects infinite displacement");
 
     auto generator = Generator::create({0.55, 8.0});
@@ -56,16 +50,14 @@ void testDiamondSquare() {
 
     check(!generator.value().generate(request(2U, 2U)),
           "Diamond-Square rejects dimensions below three");
-    check(!generator.value().generate(request(4U, 4U)),
-          "Diamond-Square rejects non-2^n+1 side");
+    check(!generator.value().generate(request(4U, 4U)), "Diamond-Square rejects non-2^n+1 side");
     check(!generator.value().generate(request(6U, 6U)),
           "Diamond-Square rejects another invalid side");
     check(!generator.value().generate(request(5U, 3U)),
           "Diamond-Square rejects rectangular dimensions");
     check(!generator.value().generate(request(3U, 5U)),
           "Diamond-Square rejects transposed rectangular dimensions");
-    check(!generator.value().generate(
-              request(std::numeric_limits<std::size_t>::max(), 2U)),
+    check(!generator.value().generate(request(std::numeric_limits<std::size_t>::max(), 2U)),
           "Diamond-Square rejects overflowing/invalid extreme dimensions");
 
     const auto a = generator.value().generate(request(33U, 33U, 900U));
@@ -73,10 +65,8 @@ void testDiamondSquare() {
     const auto c = generator.value().generate(request(33U, 33U, 901U));
     check(a && b && c, "Diamond-Square seeded generation succeeds");
     if (a && b && c) {
-        check(sameField(a.value(), b.value()),
-              "Diamond-Square same seed is reproducible");
-        check(differs(a.value(), c.value()),
-              "Diamond-Square different seed changes samples");
+        check(sameField(a.value(), b.value()), "Diamond-Square same seed is reproducible");
+        check(differs(a.value(), c.value()), "Diamond-Square different seed changes samples");
     }
 
     auto flat = Generator::create({0.5, 0.0});

@@ -21,9 +21,7 @@ public:
     [[nodiscard]] core::Result<terrain::HeightField>
     generate(const GenerationParameters& request) const override;
 
-    [[nodiscard]] std::string_view name() const noexcept override {
-        return "Fault Formation";
-    }
+    [[nodiscard]] std::string_view name() const noexcept override { return "Fault Formation"; }
 
 private:
     explicit FaultFormationGenerator(FaultFormationParameters parameters)

@@ -1,5 +1,4 @@
 #include <Raven.h>
-
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -9,7 +8,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
 #include <vishwakarma/camera/controller/OrbitController.hpp>
 #include <vishwakarma/camera/core/Camera.hpp>
 #include <vishwakarma/camera/projection/PerspectiveProjection.hpp>
@@ -18,9 +16,9 @@
 #include <vishwakarma/graphics/Types.hpp>
 #include <vishwakarma/platform/Window.hpp>
 
-#include "dharaninirmana/generation/value_noise_generator.hpp"
 #include "dharaninirmana/generation/diamond_square_generator.hpp"
 #include "dharaninirmana/generation/fault_formation_generator.hpp"
+#include "dharaninirmana/generation/value_noise_generator.hpp"
 #include "dharaninirmana/geometry/mesh_builder.hpp"
 #include "dharaninirmana/processing/smoothing.hpp"
 #include "dharaninirmana/terrain/height_field.hpp"
@@ -96,8 +94,8 @@ struct EditorState {
     std::unique_ptr<vishwakarma::graphics::IDevice> device;
     vishwakarma::camera::Camera camera;
     vishwakarma::camera::OrbitController orbit{{0.0F, 0.0F, 0.0F}, 100.0F};
-    vishwakarma::camera::PerspectiveProjection projection{
-        60.0F * kPi / 180.0F, 1.0F, 0.1F, 10000.0F};
+    vishwakarma::camera::PerspectiveProjection projection{60.0F * kPi / 180.0F, 1.0F, 0.1F,
+                                                          10000.0F};
     std::vector<float> vertexStream;
     int viewportWidth{0};
     int viewportHeight{0};
@@ -107,11 +105,11 @@ struct EditorState {
 EditorState g;
 
 void setStatus(const std::string& message) {
-    if (g.status != R_INVALID_ID) Rlabel_set_text(g.status, message.c_str());
+    if (g.status != R_INVALID_ID)
+        Rlabel_set_text(g.status, message.c_str());
 }
 
-void updateStatistics(const terrain::HeightField& field,
-                      const geometry::Mesh& mesh,
+void updateStatistics(const terrain::HeightField& field, const geometry::Mesh& mesh,
                       const std::string& generatorName) {
     const auto heights = field.heights();
     double minimum = heights.front();
@@ -121,19 +119,19 @@ void updateStatistics(const terrain::HeightField& field,
         maximum = std::max(maximum, height);
     }
     Rlabel_set_text(g.generatorLabel, ("Generator: " + generatorName).c_str());
-    Rlabel_set_text(g.samplesLabel,
-        ("Samples: " + std::to_string(field.sampleCount())).c_str());
-    Rlabel_set_text(g.rangeLabel,
-        ("Elevation range: " + std::to_string(minimum) + " to " +
-         std::to_string(maximum)).c_str());
-    Rlabel_set_text(g.meshLabel,
-        ("Mesh: " + std::to_string(mesh.vertexCount()) + " vertices, " +
-         std::to_string(mesh.triangleCount()) + " triangles").c_str());
+    Rlabel_set_text(g.samplesLabel, ("Samples: " + std::to_string(field.sampleCount())).c_str());
+    Rlabel_set_text(
+        g.rangeLabel,
+        ("Elevation range: " + std::to_string(minimum) + " to " + std::to_string(maximum)).c_str());
+    Rlabel_set_text(g.meshLabel, ("Mesh: " + std::to_string(mesh.vertexCount()) + " vertices, " +
+                                  std::to_string(mesh.triangleCount()) + " triangles")
+                                     .c_str());
 }
 
 void fitCamera(const geometry::Mesh& mesh) {
     const auto vertices = mesh.vertices();
-    if (vertices.empty()) return;
+    if (vertices.empty())
+        return;
     float minX = static_cast<float>(vertices.front().position.x);
     float maxX = minX;
     float minY = static_cast<float>(vertices.front().position.y);
@@ -148,8 +146,8 @@ void fitCamera(const geometry::Mesh& mesh) {
         minZ = std::min(minZ, static_cast<float>(vertex.position.z));
         maxZ = std::max(maxZ, static_cast<float>(vertex.position.z));
     }
-    const vishwakarma::camera::Camera::Vec3 target{
-        (minX + maxX) * 0.5F, (minY + maxY) * 0.5F, (minZ + maxZ) * 0.5F};
+    const vishwakarma::camera::Camera::Vec3 target{(minX + maxX) * 0.5F, (minY + maxY) * 0.5F,
+                                                   (minZ + maxZ) * 0.5F};
     const float extent = std::max({maxX - minX, maxY - minY, maxZ - minZ, 1.0F});
     const float distance = extent * 1.9F;
     g.orbit.set_target(target);
@@ -171,36 +169,38 @@ bool generateTerrain() {
     request.depth = kTerrainSide;
     request.spacingX = 1.0;
     request.spacingZ = 1.0;
-    request.origin = terrain::TerrainOrigin{
-        -static_cast<double>(kTerrainSide - 1U) * 0.5,
-        -static_cast<double>(kTerrainSide - 1U) * 0.5};
+    request.origin = terrain::TerrainOrigin{-static_cast<double>(kTerrainSide - 1U) * 0.5,
+                                            -static_cast<double>(kTerrainSide - 1U) * 0.5};
     request.seed = g.seed;
 
     const double frequency = Rslider_get_value(g.frequency);
     const double amplitude = Rslider_get_value(g.amplitude);
     const double roughness = Rslider_get_value(g.roughness);
     const double displacement = Rslider_get_value(g.displacement);
-    const auto iterations = static_cast<std::size_t>(
-        std::max(1.0F, Rslider_get_value(g.iterations)));
+    const auto iterations =
+        static_cast<std::size_t>(std::max(1.0F, Rslider_get_value(g.iterations)));
 
     core::Result<terrain::HeightField> generated = [&]() {
         switch (g.generator) {
         case GeneratorKind::ValueNoise: {
             auto generator = generation::ValueNoiseGenerator::create(
                 generation::ValueNoiseParameters{frequency, amplitude});
-            if (!generator) return core::Result<terrain::HeightField>::failure(generator.error());
+            if (!generator)
+                return core::Result<terrain::HeightField>::failure(generator.error());
             return generator.value().generate(request);
         }
         case GeneratorKind::DiamondSquare: {
             auto generator = generation::DiamondSquareGenerator::create(
                 generation::DiamondSquareParameters{roughness, displacement});
-            if (!generator) return core::Result<terrain::HeightField>::failure(generator.error());
+            if (!generator)
+                return core::Result<terrain::HeightField>::failure(generator.error());
             return generator.value().generate(request);
         }
         case GeneratorKind::FaultFormation: {
             auto generator = generation::FaultFormationGenerator::create(
                 generation::FaultFormationParameters{iterations, displacement, 0.995});
-            if (!generator) return core::Result<terrain::HeightField>::failure(generator.error());
+            if (!generator)
+                return core::Result<terrain::HeightField>::failure(generator.error());
             return generator.value().generate(request);
         }
         }
@@ -226,29 +226,30 @@ bool generateTerrain() {
         return false;
     }
 
-    const char* name = g.generator == GeneratorKind::ValueNoise ? "Value Noise" :
-                       g.generator == GeneratorKind::DiamondSquare ? "Diamond-Square" :
-                       "Fault Formation";
+    const char* name = g.generator == GeneratorKind::ValueNoise      ? "Value Noise"
+                       : g.generator == GeneratorKind::DiamondSquare ? "Diamond-Square"
+                                                                     : "Fault Formation";
     updateStatistics(generated.value(), mesh.value(), name);
     fitCamera(mesh.value());
-    setStatus("Generated " + std::to_string(generated.value().sampleCount()) +
-              " samples (seed " + std::to_string(g.seed) + ").");
+    setStatus("Generated " + std::to_string(generated.value().sampleCount()) + " samples (seed " +
+              std::to_string(g.seed) + ").");
     return true;
 }
 
 void renderViewport(double, void*) {
-    if (!g.ready || !g.device || !g.viewportWindow) return;
+    if (!g.ready || !g.device || !g.viewportWindow)
+        return;
     int width = 0;
     int height = 0;
     Rviewport_get_pixel_size(g.viewport, &width, &height);
-    if (width <= 0 || height <= 0) return;
+    if (width <= 0 || height <= 0)
+        return;
     if (width != g.viewportWidth || height != g.viewportHeight) {
         g.viewportWidth = width;
         g.viewportHeight = height;
         g.viewportWindow->setSize(width, height);
         g.device->resize(width, height);
-        g.projection.set_aspect_ratio(static_cast<float>(width) /
-                                      static_cast<float>(height));
+        g.projection.set_aspect_ratio(static_cast<float>(width) / static_cast<float>(height));
     }
     g.orbit.apply(g.camera);
     const auto viewProjection = g.projection.projection_matrix() * g.camera.view_matrix();
@@ -262,15 +263,28 @@ void renderViewport(double, void*) {
     g.viewportWindow->pollEvents();
 }
 
-void chooseNoise(Rid, void*) { g.generator = GeneratorKind::ValueNoise; generateTerrain(); }
-void chooseDiamond(Rid, void*) { g.generator = GeneratorKind::DiamondSquare; generateTerrain(); }
-void chooseFault(Rid, void*) { g.generator = GeneratorKind::FaultFormation; generateTerrain(); }
-void regenerate(Rid, void*) { generateTerrain(); }
+void chooseNoise(Rid, void*) {
+    g.generator = GeneratorKind::ValueNoise;
+    generateTerrain();
+}
+void chooseDiamond(Rid, void*) {
+    g.generator = GeneratorKind::DiamondSquare;
+    generateTerrain();
+}
+void chooseFault(Rid, void*) {
+    g.generator = GeneratorKind::FaultFormation;
+    generateTerrain();
+}
+void regenerate(Rid, void*) {
+    generateTerrain();
+}
 void randomizeSeed(Rid, void*) {
     ++g.seed;
     generateTerrain();
 }
-void parameterChanged(Rid, float, void*) { generateTerrain(); }
+void parameterChanged(Rid, float, void*) {
+    generateTerrain();
+}
 
 bool initializeViewport() {
     Rviewport_set_native(g.viewport, R_TRUE);
@@ -296,8 +310,8 @@ bool initializeViewport() {
     try {
         g.viewportWindow = std::make_unique<vishwakarma::platform::Window>(desc);
         g.viewportWindow->setNativeParent(native.window);
-        g.device = vishwakarma::graphics::createDevice(
-            vishwakarma::graphics::Backend::OpenGL, *g.viewportWindow);
+        g.device = vishwakarma::graphics::createDevice(vishwakarma::graphics::Backend::OpenGL,
+                                                       *g.viewportWindow);
         vishwakarma::graphics::DepthState depth;
         depth.testEnabled = true;
         depth.writeEnabled = true;
@@ -370,8 +384,8 @@ int main() {
         const char* detail = nullptr;
         RSeverity severity{};
         const auto error = Rerror_get_last(&detail, &severity);
-        std::cerr << "Raven initialization failed: " << Rerror_to_string(error)
-                  << " - " << (detail ? detail : "no detail") << '\n';
+        std::cerr << "Raven initialization failed: " << Rerror_to_string(error) << " - "
+                  << (detail ? detail : "no detail") << '\n';
         return 1;
     }
 
@@ -380,10 +394,9 @@ int main() {
         const char* detail = nullptr;
         RSeverity severity{};
         const auto error = Rerror_get_last(&detail, &severity);
-        std::cerr << "Could not create Raven editor window: "
-                  << Rerror_to_string(error) << " - "
-                  << (detail ? detail : "no detail") << " ("
-                  << Rseverity_to_string(severity) << ")\n";
+        std::cerr << "Could not create Raven editor window: " << Rerror_to_string(error) << " - "
+                  << (detail ? detail : "no detail") << " (" << Rseverity_to_string(severity)
+                  << ")\n";
         Rshutdown();
         return 1;
     }

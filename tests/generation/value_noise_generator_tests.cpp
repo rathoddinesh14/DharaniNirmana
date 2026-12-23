@@ -1,8 +1,8 @@
 #include <cstdlib>
 #include <iostream>
 #include <limits>
-#include "dharaninirmana/generation/value_noise_generator.hpp"
 
+#include "dharaninirmana/generation/value_noise_generator.hpp"
 #include "support/generation_test_utils.hpp"
 
 using namespace dharaninirmana_test;
@@ -13,23 +13,16 @@ void testValueNoise() {
           "ValueNoise accepts zero amplitude");
     check(static_cast<bool>(ValueNoiseGenerator::create({1.0, 1.0})),
           "ValueNoise accepts unit frequency and amplitude");
-    check(!ValueNoiseGenerator::create({0.0, 1.0}),
-          "ValueNoise rejects zero frequency");
-    check(!ValueNoiseGenerator::create({-1.0, 1.0}),
-          "ValueNoise rejects negative frequency");
-    check(!ValueNoiseGenerator::create(
-              {std::numeric_limits<double>::quiet_NaN(), 1.0}),
+    check(!ValueNoiseGenerator::create({0.0, 1.0}), "ValueNoise rejects zero frequency");
+    check(!ValueNoiseGenerator::create({-1.0, 1.0}), "ValueNoise rejects negative frequency");
+    check(!ValueNoiseGenerator::create({std::numeric_limits<double>::quiet_NaN(), 1.0}),
           "ValueNoise rejects NaN frequency");
-    check(!ValueNoiseGenerator::create(
-              {std::numeric_limits<double>::infinity(), 1.0}),
+    check(!ValueNoiseGenerator::create({std::numeric_limits<double>::infinity(), 1.0}),
           "ValueNoise rejects infinite frequency");
-    check(!ValueNoiseGenerator::create({1.0, -1.0}),
-          "ValueNoise rejects negative amplitude");
-    check(!ValueNoiseGenerator::create(
-              {1.0, std::numeric_limits<double>::quiet_NaN()}),
+    check(!ValueNoiseGenerator::create({1.0, -1.0}), "ValueNoise rejects negative amplitude");
+    check(!ValueNoiseGenerator::create({1.0, std::numeric_limits<double>::quiet_NaN()}),
           "ValueNoise rejects NaN amplitude");
-    check(!ValueNoiseGenerator::create(
-              {1.0, std::numeric_limits<double>::infinity()}),
+    check(!ValueNoiseGenerator::create({1.0, std::numeric_limits<double>::infinity()}),
           "ValueNoise rejects infinite amplitude");
 
     auto generator = ValueNoiseGenerator::create({0.125, 7.5});
@@ -89,8 +82,7 @@ void testValueNoise() {
         }
     }
 
-    auto tinyFrequency = ValueNoiseGenerator::create(
-        {std::numeric_limits<double>::min(), 1.0});
+    auto tinyFrequency = ValueNoiseGenerator::create({std::numeric_limits<double>::min(), 1.0});
     check(static_cast<bool>(tinyFrequency),
           "ValueNoise accepts the minimum positive normal frequency");
     if (tinyFrequency) {
@@ -101,18 +93,15 @@ void testValueNoise() {
     }
 
     auto invalid = request(1U, 5U);
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects width below two");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects width below two");
     invalid = request(5U, 1U);
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects depth below two");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects depth below two");
     invalid = request(std::numeric_limits<std::size_t>::max(), 2U);
     check(generator && !generator.value().generate(invalid),
           "ValueNoise rejects sample-count overflow");
     invalid = request(2U, 2U);
     invalid.spacingX = 0.0;
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects zero X spacing");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects zero X spacing");
     invalid.spacingX = -1.0;
     check(generator && !generator.value().generate(invalid),
           "ValueNoise rejects negative X spacing");
@@ -121,16 +110,13 @@ void testValueNoise() {
           "ValueNoise rejects infinite X spacing");
     invalid = request(2U, 2U);
     invalid.spacingZ = std::numeric_limits<double>::quiet_NaN();
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects NaN Z spacing");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects NaN Z spacing");
     invalid = request(2U, 2U);
     invalid.origin.x = std::numeric_limits<double>::infinity();
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects infinite origin");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects infinite origin");
     invalid = request(2U, 2U);
     invalid.origin.z = std::numeric_limits<double>::quiet_NaN();
-    check(generator && !generator.value().generate(invalid),
-          "ValueNoise rejects NaN origin");
+    check(generator && !generator.value().generate(invalid), "ValueNoise rejects NaN origin");
     invalid = request(2U, 2U);
     invalid.origin.x = std::numeric_limits<double>::max();
     invalid.spacingX = std::numeric_limits<double>::max();

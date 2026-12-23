@@ -25,40 +25,40 @@ inline void check(bool condition, std::string_view message) {
     }
 }
 
-inline GenerationParameters request(std::size_t width = 9U,
-                                    std::size_t depth = 7U,
+inline GenerationParameters request(std::size_t width = 9U, std::size_t depth = 7U,
                                     std::uint64_t seed = 0xC0FFEEULL) {
-    return GenerationParameters{
-        width, depth, 2.0, 3.0, terrain::TerrainOrigin{10.0, -5.0}, seed};
+    return GenerationParameters{width, depth, 2.0, 3.0, terrain::TerrainOrigin{10.0, -5.0}, seed};
 }
 
 inline bool finite(const terrain::HeightField& field) {
     for (const double sample : field.heights()) {
-        if (!std::isfinite(sample)) return false;
+        if (!std::isfinite(sample))
+            return false;
     }
     return true;
 }
 
-inline bool sameField(const terrain::HeightField& lhs,
-                      const terrain::HeightField& rhs) {
-    if (lhs.width() != rhs.width() || lhs.depth() != rhs.depth()) return false;
+inline bool sameField(const terrain::HeightField& lhs, const terrain::HeightField& rhs) {
+    if (lhs.width() != rhs.width() || lhs.depth() != rhs.depth())
+        return false;
     for (std::size_t i = 0; i < lhs.sampleCount(); ++i) {
-        if (lhs.heights()[i] != rhs.heights()[i]) return false;
+        if (lhs.heights()[i] != rhs.heights()[i])
+            return false;
     }
     return true;
 }
 
-inline bool differs(const terrain::HeightField& lhs,
-                    const terrain::HeightField& rhs) {
-    if (lhs.width() != rhs.width() || lhs.depth() != rhs.depth()) return true;
+inline bool differs(const terrain::HeightField& lhs, const terrain::HeightField& rhs) {
+    if (lhs.width() != rhs.width() || lhs.depth() != rhs.depth())
+        return true;
     for (std::size_t i = 0; i < lhs.sampleCount(); ++i) {
-        if (lhs.heights()[i] != rhs.heights()[i]) return true;
+        if (lhs.heights()[i] != rhs.heights()[i])
+            return true;
     }
     return false;
 }
 
-inline void checkMetadata(const terrain::HeightField& field,
-                          const GenerationParameters& parameters,
+inline void checkMetadata(const terrain::HeightField& field, const GenerationParameters& parameters,
                           std::string_view label) {
     check(field.width() == parameters.width, std::string(label) + ": width");
     check(field.depth() == parameters.depth, std::string(label) + ": depth");
@@ -78,4 +78,4 @@ inline int finish() {
     std::cout << "All " << checks << " checks passed.\n";
     return 0;
 }
-}  // namespace dharaninirmana_test
+} // namespace dharaninirmana_test

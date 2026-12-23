@@ -20,32 +20,28 @@ core::Result<T> fail(core::ErrorCode code, const char* message) {
 
 core::Result<FaultFormationGenerator>
 FaultFormationGenerator::create(FaultFormationParameters parameters) {
-    if (!std::isfinite(parameters.initialDisplacement) ||
-        parameters.initialDisplacement < 0.0) {
-        return fail<FaultFormationGenerator>(
-            core::ErrorCode::InvalidArgument,
-            "Fault displacement must be finite and non-negative.");
+    if (!std::isfinite(parameters.initialDisplacement) || parameters.initialDisplacement < 0.0) {
+        return fail<FaultFormationGenerator>(core::ErrorCode::InvalidArgument,
+                                             "Fault displacement must be finite and non-negative.");
     }
-    if (!std::isfinite(parameters.displacementDecay) ||
-        parameters.displacementDecay < 0.0 ||
+    if (!std::isfinite(parameters.displacementDecay) || parameters.displacementDecay < 0.0 ||
         parameters.displacementDecay > 1.0) {
         return fail<FaultFormationGenerator>(
             core::ErrorCode::InvalidArgument,
             "Fault displacement decay must be finite and in [0, 1].");
     }
-    return core::Result<FaultFormationGenerator>::success(
-        FaultFormationGenerator{parameters});
+    return core::Result<FaultFormationGenerator>::success(FaultFormationGenerator{parameters});
 }
 
 core::Result<terrain::HeightField>
 FaultFormationGenerator::generate(const GenerationParameters& request) const {
     if (request.width < 2 || request.depth < 2) {
-        return fail<terrain::HeightField>(
-            core::ErrorCode::InvalidArgument, "Fault terrain dimensions must both be at least 2.");
+        return fail<terrain::HeightField>(core::ErrorCode::InvalidArgument,
+                                          "Fault terrain dimensions must both be at least 2.");
     }
     if (request.width > static_cast<std::size_t>(-1) / request.depth) {
-        return fail<terrain::HeightField>(
-            core::ErrorCode::InvalidArgument, "Fault terrain sample count overflows size_t.");
+        return fail<terrain::HeightField>(core::ErrorCode::InvalidArgument,
+                                          "Fault terrain sample count overflows size_t.");
     }
 
     try {
@@ -67,9 +63,9 @@ FaultFormationGenerator::generate(const GenerationParameters& request) const {
             const double offset = offsetDistribution(engine) * radius * 0.5;
             for (std::size_t z = 0; z < request.depth; ++z) {
                 for (std::size_t x = 0; x < request.width; ++x) {
-                    const double signedDistance =
-                        (static_cast<double>(x) - centerX) * normalX +
-                        (static_cast<double>(z) - centerZ) * normalZ - offset;
+                    const double signedDistance = (static_cast<double>(x) - centerX) * normalX +
+                                                  (static_cast<double>(z) - centerZ) * normalZ -
+                                                  offset;
                     const std::size_t index = z * request.width + x;
                     heights[index] += signedDistance >= 0.0 ? displacement : -displacement;
                 }
@@ -80,12 +76,12 @@ FaultFormationGenerator::generate(const GenerationParameters& request) const {
         for (double value : heights) {
             if (!std::isfinite(value)) {
                 return fail<terrain::HeightField>(
-                    core::ErrorCode::InvalidData, "Fault formation produced a non-finite elevation.");
+                    core::ErrorCode::InvalidData,
+                    "Fault formation produced a non-finite elevation.");
             }
         }
-        return terrain::HeightField::create(
-            request.width, request.depth, request.spacingX, request.spacingZ,
-            request.origin, std::move(heights));
+        return terrain::HeightField::create(request.width, request.depth, request.spacingX,
+                                            request.spacingZ, request.origin, std::move(heights));
     } catch (const std::bad_alloc&) {
         return fail<terrain::HeightField>(core::ErrorCode::ResourceExhausted,
                                           "Fault formation could not allocate elevation storage.");

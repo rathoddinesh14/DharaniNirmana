@@ -3,15 +3,14 @@
 #include <iostream>
 #include <vector>
 
-#include "terrain_viewer_support.hpp"
 #include "dharaninirmana/terrain/height_field.hpp"
+#include "terrain_viewer_support.hpp"
 
 int main() {
     using namespace dharaninirmana;
 
-    auto field = terrain::HeightField::create(
-        65, 65, 1.0, 1.0, terrain::TerrainOrigin{-32.0, -32.0},
-        [] {
+    auto field =
+        terrain::HeightField::create(65, 65, 1.0, 1.0, terrain::TerrainOrigin{-32.0, -32.0}, [] {
             std::vector<double> heights(65U * 65U);
             for (std::size_t z = 0; z < 65U; ++z) {
                 for (std::size_t x = 0; x < 65U; ++x) {

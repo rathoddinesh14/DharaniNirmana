@@ -39,7 +39,7 @@ void testHeightmap() {
             const auto& field = result.value();
             check(field.width() == 2 && field.depth() == 2, "heightmap preserves dimensions");
             check(field.heights()[0] == -2.0 && field.heights()[1] == 3.0 &&
-                  field.heights()[2] == 8.0 && field.heights()[3] == 18.0,
+                      field.heights()[2] == 8.0 && field.heights()[3] == 18.0,
                   "heightmap applies scale and offset in row-major order");
             check(field.origin().x == 10.0 && field.spacingZ() == 3.0,
                   "heightmap preserves spatial metadata");
@@ -52,16 +52,14 @@ void testHeightmap() {
           "heightmap rejects dimensions below two");
     check(!HeightmapGenerator::create({2, 2, {1.0, 2.0, 3.0}}),
           "heightmap rejects incorrect sample count");
-    check(!HeightmapGenerator::create({2, 2, {1.0, 2.0,
-          std::numeric_limits<double>::quiet_NaN(), 4.0}}),
-          "heightmap rejects non-finite source sample");
     check(!HeightmapGenerator::create(
-          {2, 2, {1.0, 2.0, 3.0, 4.0}},
-          {std::numeric_limits<double>::infinity(), 0.0}),
+              {2, 2, {1.0, 2.0, std::numeric_limits<double>::quiet_NaN(), 4.0}}),
+          "heightmap rejects non-finite source sample");
+    check(!HeightmapGenerator::create({2, 2, {1.0, 2.0, 3.0, 4.0}},
+                                      {std::numeric_limits<double>::infinity(), 0.0}),
           "heightmap rejects non-finite scale");
-    auto huge = HeightmapGenerator::create(
-        {2, 2, {1.0, 2.0, 3.0, 4.0}},
-        {std::numeric_limits<double>::max(), 0.0});
+    auto huge = HeightmapGenerator::create({2, 2, {1.0, 2.0, 3.0, 4.0}},
+                                           {std::numeric_limits<double>::max(), 0.0});
     check(static_cast<bool>(huge), "heightmap permits finite transform parameters");
     if (huge) {
         auto overflow = huge.value().generate(request(2, 2));
@@ -72,7 +70,8 @@ void testHeightmap() {
 void testDiamondSquare() {
     auto created = DiamondSquareGenerator::create({0.55, 8.0});
     check(static_cast<bool>(created), "Diamond-Square accepts valid configuration");
-    if (!created) return;
+    if (!created)
+        return;
 
     auto first = created.value().generate(request(5, 5, 77));
     auto second = created.value().generate(request(5, 5, 77));
@@ -96,12 +95,12 @@ void testDiamondSquare() {
         for (std::size_t i = 0; i < first.value().sampleCount(); ++i)
             differs |= first.value().heights()[i] != alternate.value().heights()[i];
         check(differs, "Diamond-Square seed changes generated terrain");
-    } else check(false, "Diamond-Square generates with alternate seed");
+    } else
+        check(false, "Diamond-Square generates with alternate seed");
 
     check(!created.value().generate(request(4, 4)),
           "Diamond-Square rejects side lengths not equal to 2^n + 1");
-    check(!created.value().generate(request(5, 4)),
-          "Diamond-Square rejects rectangular grids");
+    check(!created.value().generate(request(5, 4)), "Diamond-Square rejects rectangular grids");
     check(!created.value().generate(request(2, 2)),
           "Diamond-Square rejects dimensions below three");
 
@@ -109,23 +108,25 @@ void testDiamondSquare() {
           "Diamond-Square rejects negative roughness");
     check(!DiamondSquareGenerator::create({1.1, 1.0}),
           "Diamond-Square rejects roughness above one");
-    check(!DiamondSquareGenerator::create({0.5,
-          std::numeric_limits<double>::infinity()}),
+    check(!DiamondSquareGenerator::create({0.5, std::numeric_limits<double>::infinity()}),
           "Diamond-Square rejects non-finite displacement");
     auto flat = DiamondSquareGenerator::create({0.5, 0.0});
     if (flat) {
         auto result = flat.value().generate(request(5, 5));
         bool allZero = static_cast<bool>(result);
         if (result)
-            for (double value : result.value().heights()) allZero &= value == 0.0;
+            for (double value : result.value().heights())
+                allZero &= value == 0.0;
         check(allZero, "zero initial displacement produces a flat zero field");
-    } else check(false, "create zero-displacement Diamond-Square generator");
+    } else
+        check(false, "create zero-displacement Diamond-Square generator");
 }
 
 void testFaultFormation() {
     auto created = FaultFormationGenerator::create({20, 2.0, 0.9});
     check(static_cast<bool>(created), "fault generator accepts valid configuration");
-    if (!created) return;
+    if (!created)
+        return;
     auto first = created.value().generate(request(7, 5, 11));
     auto second = created.value().generate(request(7, 5, 11));
     check(first && second, "fault generator supports rectangular terrain");
@@ -146,24 +147,27 @@ void testFaultFormation() {
         auto result = flat.value().generate(request(3, 3));
         bool allZero = static_cast<bool>(result);
         if (result)
-            for (double value : result.value().heights()) allZero &= value == 0.0;
+            for (double value : result.value().heights())
+                allZero &= value == 0.0;
         check(allZero, "zero fault iterations produce a flat field");
-    } else check(false, "create zero-iteration fault generator");
+    } else
+        check(false, "create zero-iteration fault generator");
 
     check(!FaultFormationGenerator::create({1, -1.0, 0.9}),
           "fault formation rejects negative displacement");
     check(!FaultFormationGenerator::create({1, 1.0, 1.1}),
           "fault formation rejects decay above one");
-    check(!FaultFormationGenerator::create({1, 1.0,
-          std::numeric_limits<double>::quiet_NaN()}),
+    check(!FaultFormationGenerator::create({1, 1.0, std::numeric_limits<double>::quiet_NaN()}),
           "fault formation rejects non-finite decay");
-    check(!created.value().generate(request(1, 5)),
-          "fault formation rejects dimensions below two");
+    check(!created.value().generate(request(1, 5)), "fault formation rejects dimensions below two");
 }
 
 void testSharedRequestValidation() {
     auto generator = FaultFormationGenerator::create();
-    if (!generator) { check(false, "create generator for shared validation"); return; }
+    if (!generator) {
+        check(false, "create generator for shared validation");
+        return;
+    }
 
     auto invalidSpacing = request();
     invalidSpacing.spacingX = 0.0;

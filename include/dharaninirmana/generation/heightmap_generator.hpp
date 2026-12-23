@@ -28,9 +28,7 @@ public:
     [[nodiscard]] core::Result<terrain::HeightField>
     generate(const GenerationParameters& request) const override;
 
-    [[nodiscard]] std::string_view name() const noexcept override {
-        return "Heightmap";
-    }
+    [[nodiscard]] std::string_view name() const noexcept override { return "Heightmap"; }
 
 private:
     HeightmapGenerator(HeightmapData source, HeightmapParameters parameters)

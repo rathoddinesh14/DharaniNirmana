@@ -3,8 +3,8 @@
 #include <limits>
 #include <type_traits>
 #include <utility>
-#include "dharaninirmana/generation/fault_formation_generator.hpp"
 
+#include "dharaninirmana/generation/fault_formation_generator.hpp"
 #include "support/generation_test_utils.hpp"
 
 using namespace dharaninirmana_test;
@@ -20,23 +20,16 @@ void testFaultFormation() {
           "Fault Formation accepts zero decay");
     check(static_cast<bool>(Generator::create({1U, 1.0, 1.0})),
           "Fault Formation accepts unit decay");
-    check(!Generator::create({1U, -1.0, 0.9}),
-          "Fault Formation rejects negative displacement");
-    check(!Generator::create(
-              {1U, std::numeric_limits<double>::infinity(), 0.9}),
+    check(!Generator::create({1U, -1.0, 0.9}), "Fault Formation rejects negative displacement");
+    check(!Generator::create({1U, std::numeric_limits<double>::infinity(), 0.9}),
           "Fault Formation rejects infinite displacement");
-    check(!Generator::create(
-              {1U, std::numeric_limits<double>::quiet_NaN(), 0.9}),
+    check(!Generator::create({1U, std::numeric_limits<double>::quiet_NaN(), 0.9}),
           "Fault Formation rejects NaN displacement");
-    check(!Generator::create({1U, 1.0, -0.01}),
-          "Fault Formation rejects negative decay");
-    check(!Generator::create({1U, 1.0, 1.01}),
-          "Fault Formation rejects decay above one");
-    check(!Generator::create(
-              {1U, 1.0, std::numeric_limits<double>::quiet_NaN()}),
+    check(!Generator::create({1U, 1.0, -0.01}), "Fault Formation rejects negative decay");
+    check(!Generator::create({1U, 1.0, 1.01}), "Fault Formation rejects decay above one");
+    check(!Generator::create({1U, 1.0, std::numeric_limits<double>::quiet_NaN()}),
           "Fault Formation rejects NaN decay");
-    check(!Generator::create(
-              {1U, 1.0, std::numeric_limits<double>::infinity()}),
+    check(!Generator::create({1U, 1.0, std::numeric_limits<double>::infinity()}),
           "Fault Formation rejects infinite decay");
 
     auto generator = Generator::create({64U, 2.0, 0.97});
@@ -45,8 +38,8 @@ void testFaultFormation() {
         return;
     }
 
-    for (const auto& dimensions : {std::pair{2U, 2U}, std::pair{7U, 5U},
-                                   std::pair{16U, 9U}, std::pair{31U, 17U}}) {
+    for (const auto& dimensions :
+         {std::pair{2U, 2U}, std::pair{7U, 5U}, std::pair{16U, 9U}, std::pair{31U, 17U}}) {
         const auto params = request(dimensions.first, dimensions.second, 71U);
         const auto output = generator.value().generate(params);
         check(static_cast<bool>(output), "Fault Formation accepts rectangular/minimum grid");
@@ -56,12 +49,9 @@ void testFaultFormation() {
         }
     }
 
-    check(!generator.value().generate(request(1U, 5U)),
-          "Fault Formation rejects width below two");
-    check(!generator.value().generate(request(5U, 1U)),
-          "Fault Formation rejects depth below two");
-    check(!generator.value().generate(
-              request(std::numeric_limits<std::size_t>::max(), 2U)),
+    check(!generator.value().generate(request(1U, 5U)), "Fault Formation rejects width below two");
+    check(!generator.value().generate(request(5U, 1U)), "Fault Formation rejects depth below two");
+    check(!generator.value().generate(request(std::numeric_limits<std::size_t>::max(), 2U)),
           "Fault Formation rejects sample-count overflow");
 
     const auto a = generator.value().generate(request(19U, 11U, 1200U));
@@ -69,10 +59,8 @@ void testFaultFormation() {
     const auto c = generator.value().generate(request(19U, 11U, 1201U));
     check(a && b && c, "Fault Formation seeded generation succeeds");
     if (a && b && c) {
-        check(sameField(a.value(), b.value()),
-              "Fault Formation same seed is reproducible");
-        check(differs(a.value(), c.value()),
-              "Fault Formation different seed changes samples");
+        check(sameField(a.value(), b.value()), "Fault Formation same seed is reproducible");
+        check(differs(a.value(), c.value()), "Fault Formation different seed changes samples");
     }
 
     auto noFaults = Generator::create({0U, 3.0, 0.9});

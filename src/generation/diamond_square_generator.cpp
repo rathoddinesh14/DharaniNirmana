@@ -28,22 +28,20 @@ DiamondSquareGenerator::create(DiamondSquareParameters parameters) {
     if (!std::isfinite(parameters.roughness) || parameters.roughness < 0.0 ||
         parameters.roughness > 1.0) {
         return fail<DiamondSquareGenerator>(
-            core::ErrorCode::InvalidArgument, "Diamond-Square roughness must be finite and in [0, 1].");
+            core::ErrorCode::InvalidArgument,
+            "Diamond-Square roughness must be finite and in [0, 1].");
     }
-    if (!std::isfinite(parameters.initialDisplacement) ||
-        parameters.initialDisplacement < 0.0) {
+    if (!std::isfinite(parameters.initialDisplacement) || parameters.initialDisplacement < 0.0) {
         return fail<DiamondSquareGenerator>(
             core::ErrorCode::InvalidArgument,
             "Diamond-Square initial displacement must be finite and non-negative.");
     }
-    return core::Result<DiamondSquareGenerator>::success(
-        DiamondSquareGenerator{parameters});
+    return core::Result<DiamondSquareGenerator>::success(DiamondSquareGenerator{parameters});
 }
 
 core::Result<terrain::HeightField>
 DiamondSquareGenerator::generate(const GenerationParameters& request) const {
-    if (request.width < 3 || request.depth < 3 ||
-        request.width != request.depth ||
+    if (request.width < 3 || request.depth < 3 || request.width != request.depth ||
         !isPowerOfTwo(request.width - 1)) {
         return fail<terrain::HeightField>(
             core::ErrorCode::InvalidArgument,
@@ -76,9 +74,9 @@ DiamondSquareGenerator::generate(const GenerationParameters& request) const {
             // Diamond step: square centres from the four square corners.
             for (std::size_t z = half; z < last; z += step) {
                 for (std::size_t x = half; x < last; x += step) {
-                    const double average =
-                        (at(x - half, z - half) + at(x + half, z - half) +
-                         at(x - half, z + half) + at(x + half, z + half)) * 0.25;
+                    const double average = (at(x - half, z - half) + at(x + half, z - half) +
+                                            at(x - half, z + half) + at(x + half, z + half)) *
+                                           0.25;
                     at(x, z) = average + randomDisplacement(engine, displacement);
                 }
             }
@@ -89,26 +87,37 @@ DiamondSquareGenerator::generate(const GenerationParameters& request) const {
                 for (std::size_t x = startX; x <= last; x += step) {
                     double sum = 0.0;
                     std::size_t count = 0;
-                    if (x >= half) { sum += at(x - half, z); ++count; }
-                    if (x + half <= last) { sum += at(x + half, z); ++count; }
-                    if (z >= half) { sum += at(x, z - half); ++count; }
-                    if (z + half <= last) { sum += at(x, z + half); ++count; }
-                    at(x, z) = sum / static_cast<double>(count) +
-                               randomDisplacement(engine, displacement);
+                    if (x >= half) {
+                        sum += at(x - half, z);
+                        ++count;
+                    }
+                    if (x + half <= last) {
+                        sum += at(x + half, z);
+                        ++count;
+                    }
+                    if (z >= half) {
+                        sum += at(x, z - half);
+                        ++count;
+                    }
+                    if (z + half <= last) {
+                        sum += at(x, z + half);
+                        ++count;
+                    }
+                    at(x, z) =
+                        sum / static_cast<double>(count) + randomDisplacement(engine, displacement);
                 }
             }
 
             step = half;
             displacement *= parameters_.roughness;
             if (!std::isfinite(displacement)) {
-                return fail<terrain::HeightField>(
-                    core::ErrorCode::InvalidData, "Diamond-Square displacement became non-finite.");
+                return fail<terrain::HeightField>(core::ErrorCode::InvalidData,
+                                                  "Diamond-Square displacement became non-finite.");
             }
         }
 
-        return terrain::HeightField::create(
-            request.width, request.depth, request.spacingX, request.spacingZ,
-            request.origin, std::move(heights));
+        return terrain::HeightField::create(request.width, request.depth, request.spacingX,
+                                            request.spacingZ, request.origin, std::move(heights));
     } catch (const std::bad_alloc&) {
         return fail<terrain::HeightField>(core::ErrorCode::ResourceExhausted,
                                           "Diamond-Square could not allocate elevation storage.");

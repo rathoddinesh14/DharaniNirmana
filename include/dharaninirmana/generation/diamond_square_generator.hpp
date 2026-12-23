@@ -20,13 +20,10 @@ public:
     [[nodiscard]] core::Result<terrain::HeightField>
     generate(const GenerationParameters& request) const override;
 
-    [[nodiscard]] std::string_view name() const noexcept override {
-        return "Diamond-Square";
-    }
+    [[nodiscard]] std::string_view name() const noexcept override { return "Diamond-Square"; }
 
 private:
-    explicit DiamondSquareGenerator(DiamondSquareParameters parameters)
-        : parameters_(parameters) {}
+    explicit DiamondSquareGenerator(DiamondSquareParameters parameters) : parameters_(parameters) {}
 
     DiamondSquareParameters parameters_;
 };
